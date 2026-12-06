@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>S999</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://npbddzvajobwtbelialw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_94gVYGFNdCynYBkBsi5qsg_uFl9bNSg";
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let S999_USER_ID = localStorage.getItem('s999_uid') || '';
+
+async function checkAutoLogin(){
+  let uid = localStorage.getItem('s999_uid');
+  if(!uid){
+    document.getElementById('splash').style.display = 'none';
+    document.getElementById('splash2').style.display = 'none';
+    let r=document.querySelector('.phone');
+    if(r){r.style.display='block';r.classList.remove('hide');}
+    return;
+  }
+  S999_USER_ID = uid;
+  document.getElementById('splash').style.display = 'none';
+  document.getElementById('splash2').style.display = 'none';
+  showPage('homePage');
+  syncBalance();
+  setTimeout(syncBalance,1500);
+  setTimeout(syncBalance,3000);
+  try{
+  let {data} = await sb.from('users').select('*').eq('id', uid).maybeSingle();
+  if(data){
+    S999_USER_ID = data.id;
+    localStorage.setItem('s999_name', data.name);
+    localStorage.setItem('s999_bal', data.balance);
+    localStorage.setItem('s999_mobile', data.number);
+    localStorage.setItem('s999_email', data.gmail);
+    syncBalance();
+  }
+  }catch(e){}
+}
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#000;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:100vh}
+.phone{width:100%;max-width:430px;background:#01010f;min-height:100vh;position:relative;overflow:hidden;color:#fff;flex-shrink:0}
+.top{display:flex;align-items:center;justify-content:center;padding:12px 12px 8px;position:relative;background:transparent}
+.back{position:absolute;left:12px;font-size:26px;color:#fff;cursor:pointer}
+.logo{font-size:36px;font-weight:900;letter-spacing:-2px;line-height:1;text-shadow:0 0 20px rgba(0,229,255,.6)}
+.logo .s{color:#fff}.logo .n{color:#00e5ff}
+.logo small{display:block;font-size:9px;letter-spacing:6px;color:#00e5ff;text-align:center;margin-top:1px;text-shadow:0 0 10px #00e5ff}
+.banner{margin:6px 12px 0;background:#05051a;border:1px solid #00e5ff;border-radius:14px;padding:10px 12px;position:relative;overflow:hidden;box-shadow:0 0 18px rgba(0,229,255,.35)}
+.banner::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(0,229,255,.35),transparent);animation:shine 2.2s infinite}
+@keyframes shine{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.banner-top{display:flex;justify-content:center;padding:2px 0 4px;position:relative;z-index:2}
+.banner-col{display:flex;flex-direction:column;gap:2px;text-align:center;position:relative;z-index:2;font-size:12px;line-height:1.5}
+.banner-col b{color:#00e5ff}
+.banner-col .red{color:#ff5a7a;font-weight:900}
+.banner-col .invite{font-size:12px}
+.gift{font-size:34px;animation:bounce 1.2s infinite;filter:drop-shadow(0 0 8px #00e5ff);position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:2}
+@keyframes bounce{0%,100%{transform:translateY(-50%) rotate(-5deg)}50%{transform:translateY(-60%) rotate(5deg)}}
+.coins{position:absolute;right:10px;bottom:4px;font-size:12px;animation:float 1.5s infinite;z-index:2}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.card{margin:16px auto;background:#05051a;border:1px solid #00e5ff;border-radius:20px;padding:20px 16px 16px;box-shadow:0 0 25px rgba(0,229,255,.25),0 20px 40px rgba(0,0,0,.6);max-width:360px}
+.tabs button{padding:12px;font-size:15px}
+.tabs button.on{background:rgba(0,229,255,.12);border-radius:10px 10px 0 0}
+.inp-wrap{border-radius:12px;padding:2px 0}
+.btn-reg,.btn-login{border-radius:12px;padding:15px}
+.tabs{display:flex;border-bottom:1px solid #00e5ff;margin-bottom:14px}
+.tabs button{flex:1;background:none;border:none;padding:10px;color:#8a9ab8;font-size:16px;font-weight:700;cursor:pointer}
+.tabs button.on{color:#00e5ff;border-bottom:3px solid #00e5ff;text-shadow:0 0 10px #00e5ff}
+.label{font-size:13px;font-weight:700;margin-bottom:8px;color:#fff}
+.inp-wrap{display:flex;align-items:center;background:#01010f;border:1px solid #00e5ff;border-radius:10px;overflow:hidden;margin-bottom:12px}
+.inp-wrap:focus-within{border-color:#00e5ff;box-shadow:0 0 12px rgba(0,229,255,.4)}
+.flag{padding:11px 8px 11px 12px;font-size:14px;border-right:1px solid #00e5ff;white-space:nowrap}
+.inp{flex:1;background:transparent;border:none;outline:none;color:#fff;padding:12px 10px;font-size:14px}
+.inp::placeholder{color:#6b7a99}
+.lock{padding-left:12px;color:#8a9ab8}.eye{padding-right:12px;color:#8a9ab8;cursor:pointer}
+.reg-type{display:flex;gap:18px;margin-bottom:10px;font-size:13px;font-weight:700}
+.reg-type .on{color:#00e5ff}.reg-type .off{color:#8a9ab8}
+.strength{display:flex;align-items:center;gap:6px;font-size:12px;color:#8a9ab8;margin-bottom:12px}
+.strength i{flex:1;height:6px;background:#1e3a8a;border-radius:10px;display:block}
+.strength i.on1{background:#00e5ff}.strength i.on2{background:#00bfff}
+.check{display:flex;gap:8px;font-size:12px;line-height:1.5;color:#cbd5e1;margin:12px 0 14px;align-items:flex-start}
+.check input{accent-color:#00e5ff;width:18px;height:18px;margin-top:1px;flex-shrink:0}
+.check b{color:#00e5ff;font-weight:700}
+.btn-wrap{position:relative}
+.btn-reg{width:100%;background:linear-gradient(180deg,#00e5ff,#0077ff);color:#fff;border:none;padding:14px;border-radius:10px;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 0 20px rgba(0,229,255,.6)}
+.btn-login{width:100%;background:linear-gradient(180deg,#00e5ff,#0077ff);color:#fff;border:none;padding:14px;border-radius:10px;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 0 20px rgba(0,229,255,.6)}
+.btn-reg:active,.btn-login:active{transform:scale(.98)}
+.gift-badge{position:absolute;right:-2px;top:-14px;background:#00e5ff;color:#000;font-size:11px;font-weight:900;padding:3px 7px;border-radius:10px;display:flex;gap:3px;align-items:center;animation:bounce2 1s infinite}
+@keyframes bounce2{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.links{display:flex;justify-content:space-between;padding:12px 4px 0;font-size:13px;color:#00e5ff;font-weight:600}
+.divider{display:flex;align-items:center;gap:10px;color:#8a9ab8;font-size:12px;margin:14px 4px 12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#00e5ff}
+.social{display:flex;justify-content:center;gap:18px}
+.soc{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;cursor:pointer;animation:socColor 2.5s infinite;overflow:hidden}
+@keyframes socColor{0%{box-shadow:0 0 8px #1877f2}33%{box-shadow:0 0 14px #00e5ff}66%{box-shadow:0 0 14px #229ed9}100%{box-shadow:0 0 8px #1877f2}}
+.soc svg{width:28px;height:28px;display:block}
+.soc.g{background:#ffffff}
+.soc.fb{background:#1877F2}
+.soc.tg{background:#229ED9}
+.hide{display:none!important}
+.av-box{display:flex;flex-direction:column;align-items:center;background:none!important;padding:0;flex-shrink:0}
+.av-box svg{width:85px;height:auto;display:block}
+.av-box span{font-size:11px;font-weight:900;color:#fff;letter-spacing:1px;margin-top:-4px}
+.splash{position:absolute;inset:0;z-index:999;background:#01010f;overflow-y:auto;padding:6px 16px 16px;text-align:center}
+.splash-bg{position:absolute;inset:0;background:radial-gradient(circle at 20% 15%,rgba(0,229,255,.28),transparent 45%),radial-gradient(circle at 85% 75%,rgba(255,215,0,.15),transparent 40%)}
+.splash-inner{position:relative}
+.hex-wrap{position:relative;width:260px;height:210px;margin:2px auto 0}
+.side-left{position:absolute;left:-14px;top:50%;width:5px;height:80px;background:#ffd700;box-shadow:0 0 15px #ffd700;transform:translateY(-50%);z-index:3}
+.side-right{position:absolute;right:-14px;top:50%;width:5px;height:80px;background:#ffd700;box-shadow:0 0 15px #ffd700;transform:translateY(-50%);z-index:3}
+.hex-outer{position:absolute;inset:0;background:#ffd700;clip-path:polygon(50% 0,100% 30%,100% 70%,50% 100%,0 70%,0 30%);box-shadow:0 0 30px rgba(255,215,0,.5)}
+.hex-inner{position:absolute;inset:4px;background:#04041a;clip-path:polygon(50% 0,100% 30%,100% 70%,50% 100%,0 70%,0 30%);display:flex;align-items:center;justify-content:center}
+.s999{font-size:76px;font-weight:900;letter-spacing:-3px;line-height:1;text-shadow:0 0 30px #00e5ff}
+.s999 span{color:#fff}
+.s999 b{color:#00e5ff}
+.tag{margin-top:14px;font-size:14px;letter-spacing:5px;color:#00e5ff;font-weight:800;text-shadow:0 0 12px #00e5ff}
+.award{margin-top:10px;text-align:center}
+.award h3{font-size:20px;font-weight:900;color:#00e5ff;letter-spacing:1px;text-shadow:0 0 12px #00e5ff}
+.award p{font-size:14px;font-weight:700;color:#fff;margin-top:4px;line-height:1.4}
+.bonus-wrap{position:relative;margin:12px auto 0;width:94%}
+.bonus{position:relative;background:linear-gradient(90deg,#ffd700,#ffcc00);color:#000;padding:11px;border-radius:30px;font-size:17px;font-weight:900;box-shadow:0 0 25px rgba(255,215,0,.7);text-align:center}
+.aviator{position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:68px;height:60px;z-index:10;filter:drop-shadow(0 0 6px #00e5ff) drop-shadow(0 0 12px #00e5ff) drop-shadow(0 0 20px #00e5ff);animation:fly 1.6s ease-in-out infinite}
+.aviator svg{width:100%;height:100%;display:block}
+@keyframes fly{0%,100%{transform:translateY(-50%) rotate(0deg)}50%{transform:translateY(-68%) rotate(-4deg)}}
+.coins-row{display:flex;justify-content:center;gap:12px;margin-top:14px}
+.coin2{width:44px;height:44px;background:radial-gradient(circle at 30% 30%,#fff3a0,#ffb800);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 0 18px #ffb800;border:2px solid #ffdf00}
+.jackpot{margin-top:12px;font-size:46px;font-weight:900;color:#ffcc00;text-shadow:0 4px 0 #a15c00,0 0 25px #ffcc00;text-align:center}
+.line1{width:150px;height:3px;background:#00e5ff;box-shadow:0 0 15px #00e5ff;margin:20px 0 0 10px;transform:rotate(-18deg)}
+.line2{width:150px;height:3px;background:#ffd700;box-shadow:0 0 15px #ffd700;margin:30px 0 0 auto;transform:rotate(18deg)}
+.loading-box{margin:20px auto 0;width:94%;text-align:center}
+.load-info{text-align:right;font-size:13px;font-weight:700;line-height:1.4}
+.loading-txt{font-size:18px;letter-spacing:4px;font-weight:900;color:#fff;margin-top:6px}
+.loading-txt span{color:#00e5ff}
+.load-bar{width:100%;height:12px;background:#111133;border-radius:20px;margin-top:10px;overflow:hidden;border:1px solid rgba(0,229,255,.4)}
+.load-fill{height:100%;width:56%;background:linear-gradient(90deg,#00e5ff,#0077ff,#ffd700);border-radius:20px;box-shadow:0 0 15px #00e5ff}
+.pct{margin-top:8px;font-size:13px;color:#ffd700;font-weight:700}
+.splash2{position:absolute;inset:0;z-index:998;background:#01010f;display:none;align-items:center;justify-content:center;padding:0}
+.splash2 svg{position:absolute;top:28%;left:50%;transform:translateX(-50%);z-index:999;width:92%;max-width:360px;height:auto;display:block}
+.flag-sel{flex-shrink:0;width:92px;background:#05051a;border:none;outline:none;color:#fff;font-size:14px;font-weight:700;padding:11px 2px 11px 6px;cursor:pointer}
+.flag-sel option{background:#3a3a3a;color:#fff;padding:12px}
+.inp{min-width:0}
+.spin{animation:spin 0.8s linear infinite !important}
+@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+body.night .card,body.night #subBody{background:#000!important}
+
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="splash" id="splash">
+<div class="splash-bg"></div>
+<div class="splash-inner">
+<div class="hex-wrap">
+<div class="side-left"></div>
+<div class="side-right"></div>
+<div class="hex-outer"></div>
+<div class="hex-inner"><div class="s999"><span>S</span><b>999</b></div></div>
+</div>
+<div class="tag">S999 • GAMING</div>
+<div class="award">
+<h3>HIGH SCHOOL AWARD</h3>
+<p>casino games and<br>exclusive new slot games!</p>
+</div>
+<div class="bonus-wrap">
+<div class="aviator">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1411 1247"><defs><filter id="redGlow2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g fill="#00e5ff" fill-rule="evenodd"><path d="M630 1237 L639 1243 L810 1244 L829 1242 L834 1232 L832 1227 L826 1224 L638 1224 L631 1228Z M956 1171 L954 1166 L948 1163 L536 1163 L528 1165 L525 1174 L529 1180 L536 1183 L947 1183 L954 1180Z M1240 959 L1214 959 L1185 988 L1180 982 L1178 969 L1169 959 L1161 957 L1142 961 L1123 980 L1114 997 L1116 1004 L1129 1007 L1141 997 L1147 997 L1151 1001 L1147 1031 L1126 1091 L1125 1105 L1128 1112 L1143 1115 L1153 1108 L1159 1099 L1161 1087 L1182 1033 L1202 1003 L1212 994 L1234 997 L1243 991 L1248 983 L1248 972Z M1063 959 L1025 958 L1004 967 L976 994 L964 1015 L956 1046 L958 1076 L970 1100 L993 1115 L1022 1116 L1042 1112 L1069 1093 L1091 1063 L1099 1041 L1099 999 L1084 974Z M1052 979 L1062 988 L1065 996 L1065 1027 L1057 1051 L1053 1055 L1051 1067 L1043 1080 L1026 1094 L1018 1097 L1000 1094 L990 1077 L990 1056 L1004 1008 L1030 980Z M570 958 L552 959 L545 972 L545 980 L558 1003 L552 1033 L531 1063 L512 1080 L502 1083 L490 1083 L481 1078 L478 1072 L478 1050 L494 1009 L511 981 L518 975 L518 959 L450 958 L426 981 L417 997 L415 1009 L416 1023 L426 1031 L436 1031 L444 1025 L442 998 L446 992 L458 988 L472 988 L478 994 L457 1034 L449 1056 L449 1095 L458 1109 L483 1118 L508 1113 L529 1099 L552 1072 L579 1023 L585 998 L584 974Z M837 958 L823 955 L805 965 L784 967 L748 986 L719 1013 L686 1063 L674 1057 L667 1058 L652 1075 L642 1077 L639 1071 L641 1060 L668 996 L671 970 L667 961 L659 957 L637 959 L624 967 L607 987 L609 997 L627 997 L629 1002 L614 1048 L602 1072 L602 1110 L610 1116 L625 1116 L647 1107 L679 1073 L683 1077 L686 1101 L694 1111 L702 1115 L717 1115 L737 1107 L756 1088 L766 1084 L770 1086 L772 1105 L781 1114 L798 1115 L815 1106 L837 1078 L842 1065 L840 1057 L832 1055 L814 1073 L807 1073 L805 1067 L818 1019 L837 969Z M790 993 L791 1010 L771 1044 L742 1075 L734 1080 L724 1080 L719 1068 L724 1051 L737 1028 L765 1000 L779 993Z M923 924 L904 926 L892 957 L869 960 L862 967 L862 977 L866 983 L881 989 L857 1083 L858 1103 L861 1110 L869 1115 L891 1115 L910 1107 L942 1076 L940 1067 L930 1065 L908 1081 L896 1082 L892 1079 L895 1052 L916 987 L950 984 L957 976 L957 968 L952 961 L931 959 L926 955 L928 930Z M669 865 L657 872 L654 879 L655 893 L659 900 L665 903 L679 903 L690 892 L690 878 L687 871Z M355 864 L340 864 L334 870 L326 887 L294 932 L273 970 L263 981 L211 1067 L193 1087 L174 1095 L169 1100 L168 1107 L171 1112 L245 1113 L251 1107 L249 1097 L235 1091 L231 1082 L261 1028 L274 1020 L305 1019 L329 1020 L335 1027 L336 1085 L329 1093 L316 1098 L316 1109 L325 1114 L390 1114 L396 1110 L395 1097 L379 1088 L374 1079 L360 878Z M325 938 L330 957 L331 991 L321 997 L303 997 L291 993 L290 986 L295 974 L313 947Z M1035 401 L1010 372 L995 368 L942 391 L898 406 L892 411 L876 414 L857 425 L845 428 L837 436 L864 444 L884 445 L976 466 L999 467 L1008 462 L1035 410Z M1083 340 L1071 365 L1059 363 L1047 350 L1036 350 L1033 353 L1033 358 L1051 381 L1053 391 L1057 394 L1057 405 L1038 447 L1035 461 L1047 459 L1058 453 L1074 425 L1084 425 L1095 434 L1106 432 L1105 421 L1094 411 L1084 395Z M1255 407 L1207 297 L1196 278 L1180 264 L1160 258 L1122 262 L1034 284 L1029 288 L1011 290 L981 302 L930 312 L892 310 L845 291 L820 291 L754 318 L680 364 L664 379 L657 391 L657 416 L667 419 L690 419 L703 424 L770 425 L787 413 L824 396 L850 380 L903 357 L910 351 L1009 309 L1039 301 L1062 290 L1114 280 L1142 280 L1147 282 L1159 297 L1163 314 L1173 332 L1183 362 L1220 436 L1214 442 L1208 442 L1195 434 L1176 434 L1148 453 L1103 475 L1087 486 L1076 489 L1071 494 L1061 496 L1012 520 L994 526 L979 527 L938 511 L934 504 L932 484 L927 480 L902 474 L863 471 L817 461 L753 454 L723 447 L690 445 L681 441 L649 439 L574 426 L541 424 L534 420 L508 419 L489 414 L444 411 L420 406 L377 407 L368 412 L357 413 L335 427 L324 438 L323 451 L371 499 L387 499 L406 488 L419 486 L424 492 L422 506 L362 540 L314 563 L302 580 L298 609 L312 608 L346 589 L383 574 L385 570 L416 558 L427 562 L436 571 L436 577 L432 582 L414 590 L405 599 L406 608 L417 607 L465 582 L488 574 L493 569 L528 556 L531 559 L531 566 L523 574 L459 605 L458 608 L446 612 L432 622 L418 626 L415 630 L406 632 L299 685 L287 687 L266 686 L244 677 L192 644 L161 617 L119 589 L85 589 L63 598 L28 619 L24 628 L30 631 L66 615 L74 615 L78 619 L59 636 L12 659 L2 672 L1 683 L3 689 L10 691 L50 672 L65 678 L153 765 L176 779 L181 774 L181 768 L98 678 L97 669 L100 665 L110 662 L126 664 L165 691 L191 705 L250 718 L253 722 L250 726 L217 746 L214 755 L216 759 L223 760 L351 707 L367 703 L370 699 L379 698 L483 652 L495 649 L511 650 L536 670 L561 671 L667 635 L672 630 L681 629 L722 611 L735 609 L868 550 L927 550 L929 553 L926 561 L909 569 L900 570 L826 598 L805 609 L789 612 L713 643 L676 653 L672 657 L657 660 L598 684 L480 720 L452 732 L305 774 L221 791 L170 794 L147 806 L146 811 L150 819 L159 826 L183 827 L188 830 L193 841 L200 844 L214 843 L844 648 L849 644 L859 643 L888 631 L966 607 L1027 581 L1036 580 L1053 569 L1063 568 L1167 519 L1233 478 L1255 451Z M447 426 L453 423 L494 426 L509 431 L543 433 L559 438 L634 446 L656 452 L701 456 L761 467 L842 473 L865 480 L907 487 L910 496 L908 504 L898 514 L882 519 L866 519 L791 502 L737 494 L718 487 L699 486 L631 469 L536 452 L497 440 L467 436 L450 431Z M825 332 L825 339 L817 345 L742 380 L704 380 L696 376 L703 363 L742 342 L746 337 L787 324 L812 324Z M816 305 L823 301 L835 300 L849 303 L894 323 L899 333 L891 342 L846 364 L835 366 L829 361 L832 353 L853 341 L856 332 L850 327 L820 316 L816 312Z M1119 42 L1119 55 L1128 91 L1133 99 L1141 133 L1155 171 L1183 226 L1199 249 L1210 274 L1221 288 L1231 291 L1228 305 L1245 354 L1258 370 L1266 373 L1263 382 L1264 396 L1283 447 L1285 463 L1297 493 L1299 508 L1323 544 L1324 539 L1319 532 L1318 524 L1327 524 L1353 560 L1365 571 L1374 587 L1386 599 L1388 607 L1399 619 L1401 629 L1397 637 L1387 636 L1382 625 L1380 632 L1390 649 L1395 652 L1401 651 L1407 643 L1406 620 L1392 558 L1386 548 L1384 533 L1371 496 L1367 492 L1358 467 L1296 359 L1289 355 L1291 339 L1303 321 L1306 304 L1296 298 L1266 296 L1257 291 L1260 279 L1255 253 L1249 243 L1221 148 L1216 143 L1207 122 L1204 121 L1204 130 L1200 137 L1192 133 L1131 51Z M1291 303 L1291 306 L1279 316 L1261 324 L1244 325 L1239 320 L1238 309 L1240 304 L1246 301 L1277 300Z M1129 4 L1122 2 L1116 10 L1117 20 L1130 15 L1132 11Z"/></g></svg>
+</div>
+<div class="bonus">🎁 WELCOME TO S999 🎁</div>
+</div>
+<div class="coins-row">
+<div class="coin2">🪙</div><div class="coin2">🪙</div><div class="coin2">🪙</div><div class="coin2">🪙</div><div class="coin2">🪙</div>
+</div>
+<div class="jackpot">JACKPOT $</div>
+<div class="line1"></div>
+<div class="line2"></div>
+<div class="loading-box">
+<div class="load-info"><span id="loadPct">Load uri 56%</span><br>v1.1.62</div>
+<div class="loading-txt">LOADING<span>...</span></div>
+<div class="load-bar"><div class="load-fill" id="loadFill"></div></div>
+<div class="pct">Please Wait...</div>
+</div>
+</div>
+</div>
+<div class="splash2" id="splash2"><svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g999" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8FFFF"/><stop offset="0.35" stop-color="#00E5FF"/><stop offset="1" stop-color="#00B8FF"/></linearGradient><linearGradient id="beamG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00E5FF" stop-opacity="0"/><stop offset="0.5" stop-color="#fff"/><stop offset="1" stop-color="#00E5FF" stop-opacity="0"/></linearGradient><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="400" height="200" fill="#01010f"/><g font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="110" filter="url(#glow)"><text x="75" y="135" fill="#fff" stroke="#00E5FF" stroke-width="3">S</text><text x="148" y="135" fill="url(#g999)" stroke="#00E5FF" stroke-width="3">999</text></g><line x1="5" y1="95" x2="395" y2="70" stroke="url(#beamG)" stroke-width="4"/><line x1="5" y1="105" x2="395" y2="80" stroke="#00E5FF" stroke-width="1" opacity="0.6"/><g fill="#fff"><circle cx="28" cy="72" r="3"/><circle cx="150" cy="38" r="2.5"/><circle cx="370" cy="42" r="3"/><circle cx="350" cy="145" r="2.5"/><circle cx="22" cy="152" r="2"/></g><g fill="#00E5FF"><path d="M30 50 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z"/><path d="M360 55 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z"/><path d="M200 30 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5Z"/></g></svg></div>
+<div class="top"><div class="back">‹</div><div class="logo"><span class="s">S</span><span class="n">999</span><small>S999 • GAMING</small></div></div>
+<div class="banner">
+<div class="banner-top"><span class="av-box"><svg viewBox="0 0 1411 1247"><g id="aviatorPlane" fill="#ff101b" fill-rule="evenodd"><path d="M630 1237 L639 1243 L810 1244 L829 1242 L834 1232 L832 1227 L826 1224 L638 1224 L631 1228Z M956 1171 L954 1166 L948 1163 L536 1163 L528 1165 L525 1174 L529 1180 L536 1183 L947 1183 L954 1180Z M1240 959 L1214 959 L1185 988 L1180 982 L1178 969 L1169 959 L1161 957 L1142 961 L1123 980 L1114 997 L1116 1004 L1129 1007 L1141 997 L1147 997 L1151 1001 L1147 1031 L1126 1091 L1125 1105 L1128 1112 L1143 1115 L1153 1108 L1159 1099 L1161 1087 L1182 1033 L1202 1003 L1212 994 L1234 997 L1243 991 L1248 983 L1248 972Z M1063 959 L1025 958 L1004 967 L976 994 L964 1015 L956 1046 L958 1076 L970 1100 L993 1115 L1022 1116 L1042 1112 L1069 1093 L1091 1063 L1099 1041 L1099 999 L1084 974Z M1052 979 L1062 988 L1065 996 L1065 1027 L1057 1051 L1053 1055 L1051 1067 L1043 1080 L1026 1094 L1018 1097 L1000 1094 L990 1077 L990 1056 L1004 1008 L1030 980Z M570 958 L552 959 L545 972 L545 980 L558 1003 L552 1033 L531 1063 L512 1080 L502 1083 L490 1083 L481 1078 L478 1072 L478 1050 L494 1009 L511 981 L518 975 L518 959 L450 958 L426 981 L417 997 L415 1009 L416 1023 L426 1031 L436 1031 L444 1025 L442 998 L446 992 L458 988 L472 988 L478 994 L457 1034 L449 1056 L449 1095 L458 1109 L483 1118 L508 1113 L529 1099 L552 1072 L579 1023 L585 998 L584 974Z M837 958 L823 955 L805 965 L784 967 L748 986 L719 1013 L686 1063 L674 1057 L667 1058 L652 1075 L642 1077 L639 1071 L641 1060 L668 996 L671 970 L667 961 L659 957 L637 959 L624 967 L607 987 L609 997 L627 997 L629 1002 L614 1048 L602 1072 L602 1110 L610 1116 L625 1116 L647 1107 L679 1073 L683 1077 L686 1101 L694 1111 L702 1115 L717 1115 L737 1107 L756 1088 L766 1084 L770 1086 L772 1105 L781 1114 L798 1115 L815 1106 L837 1078 L842 1065 L840 1057 L832 1055 L814 1073 L807 1073 L805 1067 L818 1019 L837 969Z M790 993 L791 1010 L771 1044 L742 1075 L734 1080 L724 1080 L719 1068 L724 1051 L737 1028 L765 1000 L779 993Z M923 924 L904 926 L892 957 L869 960 L862 967 L862 977 L866 983 L881 989 L857 1083 L858 1103 L861 1110 L869 1115 L891 1115 L910 1107 L942 1076 L940 1067 L930 1065 L908 1081 L896 1082 L892 1079 L895 1052 L916 987 L950 984 L957 976 L957 968 L952 961 L931 959 L926 955 L928 930Z M669 865 L657 872 L654 879 L655 893 L659 900 L665 903 L679 903 L690 892 L690 878 L687 871Z M355 864 L340 864 L334 870 L326 887 L294 932 L273 970 L263 981 L211 1067 L193 1087 L174 1095 L169 1100 L168 1107 L171 1112 L245 1113 L251 1107 L249 1097 L235 1091 L231 1082 L261 1028 L274 1020 L305 1019 L329 1020 L335 1027 L336 1085 L329 1093 L316 1098 L316 1109 L325 1114 L390 1114 L396 1110 L395 1097 L379 1088 L374 1079 L360 878Z M325 938 L330 957 L331 991 L321 997 L303 997 L291 993 L290 986 L295 974 L313 947Z M1035 401 L1010 372 L995 368 L942 391 L898 406 L892 411 L876 414 L857 425 L845 428 L837 436 L864 444 L884 445 L976 466 L999 467 L1008 462 L1035 410Z M1083 340 L1071 365 L1059 363 L1047 350 L1036 350 L1033 353 L1033 358 L1051 381 L1053 391 L1057 394 L1057 405 L1038 447 L1035 461 L1047 459 L1058 453 L1074 425 L1084 425 L1095 434 L1106 432 L1105 421 L1094 411 L1084 395Z M1255 407 L1207 297 L1196 278 L1180 264 L1160 258 L1122 262 L1034 284 L1029 288 L1011 290 L981 302 L930 312 L892 310 L845 291 L820 291 L754 318 L680 364 L664 379 L657 391 L657 416 L667 419 L690 419 L703 424 L770 425 L787 413 L824 396 L850 380 L903 357 L910 351 L1009 309 L1039 301 L1062 290 L1114 280 L1142 280 L1147 282 L1159 297 L1163 314 L1173 332 L1183 362 L1220 436 L1214 442 L1208 442 L1195 434 L1176 434 L1148 453 L1103 475 L1087 486 L1076 489 L1071 494 L1061 496 L1012 520 L994 526 L979 527 L938 511 L934 504 L932 484 L927 480 L902 474 L863 471 L817 461 L753 454 L723 447 L690 445 L681 441 L649 439 L574 426 L541 424 L534 420 L508 419 L489 414 L444 411 L420 406 L377 407 L368 412 L357 413 L335 427 L324 438 L323 451 L371 499 L387 499 L406 488 L419 486 L424 492 L422 506 L362 540 L314 563 L302 580 L298 609 L312 608 L346 589 L383 574 L385 570 L416 558 L427 562 L436 571 L436 577 L432 582 L414 590 L405 599 L406 608 L417 607 L465 582 L488 574 L493 569 L528 556 L531 559 L531 566 L523 574 L459 605 L458 608 L446 612 L432 622 L418 626 L415 630 L406 632 L299 685 L287 687 L266 686 L244 677 L192 644 L161 617 L119 589 L85 589 L63 598 L28 619 L24 628 L30 631 L66 615 L74 615 L78 619 L59 636 L12 659 L2 672 L1 683 L3 689 L10 691 L50 672 L65 678 L153 765 L176 779 L181 774 L181 768 L98 678 L97 669 L100 665 L110 662 L126 664 L165 691 L191 705 L250 718 L253 722 L250 726 L217 746 L214 755 L216 759 L223 760 L351 707 L367 703 L370 699 L379 698 L483 652 L495 649 L511 650 L536 670 L561 671 L667 635 L672 630 L681 629 L722 611 L735 609 L868 550 L927 550 L929 553 L926 561 L909 569 L900 570 L826 598 L805 609 L789 612 L713 643 L676 653 L672 657 L657 660 L598 684 L480 720 L452 732 L305 774 L221 791 L170 794 L147 806 L146 811 L150 819 L159 826 L183 827 L188 830 L193 841 L200 844 L214 843 L844 648 L849 644 L859 643 L888 631 L966 607 L1027 581 L1036 580 L1053 569 L1063 568 L1167 519 L1233 478 L1255 451Z M447 426 L453 423 L494 426 L509 431 L543 433 L559 438 L634 446 L656 452 L701 456 L761 467 L842 473 L865 480 L907 487 L910 496 L908 504 L898 514 L882 519 L866 519 L791 502 L737 494 L718 487 L699 486 L631 469 L536 452 L497 440 L467 436 L450 431Z M825 332 L825 339 L817 345 L742 380 L704 380 L696 376 L703 363 L742 342 L746 337 L787 324 L812 324Z M816 305 L823 301 L835 300 L849 303 L894 323 L899 333 L891 342 L846 364 L835 366 L829 361 L832 353 L853 341 L856 332 L850 327 L820 316 L816 312Z M1119 42 L1119 55 L1128 91 L1133 99 L1141 133 L1155 171 L1183 226 L1199 249 L1210 274 L1221 288 L1231 291 L1228 305 L1245 354 L1258 370 L1266 373 L1263 382 L1264 396 L1283 447 L1285 463 L1297 493 L1299 508 L1323 544 L1324 539 L1319 532 L1318 524 L1327 524 L1353 560 L1365 571 L1374 587 L1386 599 L1388 607 L1399 619 L1401 629 L1397 637 L1387 636 L1382 625 L1380 632 L1390 649 L1395 652 L1401 651 L1407 643 L1406 620 L1392 558 L1386 548 L1384 533 L1371 496 L1367 492 L1358 467 L1296 359 L1289 355 L1291 339 L1303 321 L1306 304 L1296 298 L1266 296 L1257 291 L1260 279 L1255 253 L1249 243 L1221 148 L1216 143 L1207 122 L1204 121 L1204 130 L1200 137 L1192 133 L1131 51Z M1291 303 L1291 306 L1279 316 L1261 324 L1244 325 L1239 320 L1238 309 L1240 304 L1246 301 L1277 300Z M1129 4 L1122 2 L1116 10 L1117 20 L1130 15 L1132 11Z"/></g></svg></span></div>
+<div class="banner-col">
+<div class="invite">Invite a friend and get a bonus of <b>Rs600</b></div>
+<div><span class="red">📣 Download the app</span> and get a bonus of <b>Rs100-S999</b></div>
+</div>
+<div class="gift">🎁</div>
+<div class="coins">🪙 🪙</div>
+</div>
+<div class="card">
+<div class="tabs">
+<button id="tReg" class="on" onclick="sw('reg')">Register</button>
+<button id="tLog" onclick="sw('log')">Login</button>
+</div>
+<div id="regBox">
+<div class="label">Apna Name</div>
+<div class="inp-wrap"><span class="lock">👤</span><input class="inp" id="regName" placeholder="*Apna Name Likho"></div>
+<div class="label">Mobile Number</div>
+<div class="inp-wrap"><select class="flag-sel" id="flagReg"><option value="+92">🇵🇰 +92</option><option value="+62">🇮🇩 +62</option><option value="+60">🇲🇾 +60</option><option value="+91">🇮🇳 +91</option><option value="+81">🇯🇵 +81</option><option value="+86">🇨🇳 +86</option></select><input class="inp" id="regMobile" placeholder="*Mobile Number"></div>
+<div class="label">Gmail</div>
+<div class="inp-wrap"><span class="lock">📧</span><input class="inp" id="regEmail" placeholder="*Gmail Likho"></div>
+<div class="label">Password</div>
+<div class="inp-wrap"><span class="lock">🔒</span><input class="inp" id="p1" type="password" placeholder="*Password Likho" oninput="strength()"><span class="eye" onclick="toggle('p1')">👁️</span></div>
+<div class="strength">Strength <i id="s1"></i><i id="s2"></i><i id="s3"></i><i id="s4"></i></div>
+<div class="inp-wrap"><span class="lock">🔒</span><input class="inp" id="p2" type="password" placeholder="*Password Dobara Likho"><span class="eye" onclick="toggle('p2')">👁️</span></div>
+<div class="label">Withdraw PIN - 4 Ank</div>
+<div class="inp-wrap"><span class="lock">🔢</span><input class="inp" id="regPin" type="password" inputmode="numeric" maxlength="4" placeholder="*4 Ank PIN - Withdraw ke liye"></div>
+<label class="check"><input type="checkbox" checked><span>I am over 18 years old and have read and agreed to <b>《User Agreement》</b></span></label>
+<div class="btn-wrap"><!-- gift hata diya --><button class="btn-reg" onclick="done(this)">Register</button></div>
+<div class="links"><span>Customer Service</span><span>Demo</span></div>
+</div>
+<div id="logBox" class="hide">
+<div class="label">Support Phone number/Email Login</div>
+<div class="inp-wrap"><select class="flag-sel" id="flagLog" onchange="document.getElementById('flagReg').value=this.value"><option value="+92">🇵🇰 +92</option><option value="+62">🇮🇩 +62</option><option value="+60">🇲🇾 +60</option><option value="+91">🇮🇳 +91</option><option value="+81">🇯🇵 +81</option><option value="+86">🇨🇳 +86</option></select><input class="inp" id="logUser" placeholder="*Please enter Phone number/Email"></div>
+<div class="inp-wrap"><span class="lock">🔒</span><input class="inp" id="lp" type="password" placeholder="*Enter password"><span class="eye" onclick="toggle('lp')">👁️</span></div>
+<div class="btn-wrap"><button class="btn-login" onclick="doLogin(this)">Login</button></div>
+<div class="links"><span>Forgot Password?</span><span onclick="sw('reg')">Register Now</span></div>
+<div class="divider">Binding login</div>
+<div class="social"><div class="soc g"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></div><div class="soc fb"><svg viewBox="0 0 24 24"><path fill="#fff" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.7c0-.93.26-1.56 1.6-1.56h1.7V4.3c-.3-.04-1.33-.13-2.53-.13-2.5 0-4.22 1.53-4.22 4.34v2.29H7.5V14h2.74v8h3.26z"/></svg></div><div class="soc tg"><svg viewBox="0 0 24 24"><path fill="#fff" d="M21.9 3.6L2.6 11c-.6.24-.6 1.1.1 1.3l4.7 1.6 1.8 5.6c.2.6 1 .7 1.4.2l2.2-2.8 4.3 3.1c.5.4 1.2.1 1.4-.5l2.4-14.9c.1-.6-.4-1.1-.9-1zM9.4 14.3l9.3-8.1c.2-.2.5.1.3.3l-7.9 7.5-.3 2.6-1.4-2.3z"/></svg></div></div>
+</div>
+</div>
+<div style="text-align:center;color:#5b7aa0;font-size:11px;padding-bottom:16px">S999 • Secure • Fast Withdraw • 24/7 Support</div>
+</div>
+<div class="phone hide" id="homePage" style="display:none;background:#01010f">
+<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#01010f;position:sticky;top:0;z-index:50">
+<div style="font-size:22px;color:#fff;position:relative">☰<span style="position:absolute;top:-4px;right:-8px;background:#ff3b3b;color:#fff;font-size:9px;font-weight:900;padding:1px 4px;border-radius:10px">6</span></div>
+<div style="font-size:32px;font-weight:900;line-height:1">S<span style="color:#00e5ff">999</span><div style="font-size:7px;letter-spacing:4px;color:#00e5ff;text-align:center">S999 • GAMING</div></div>
+<div style="margin-left:auto;display:flex;align-items:center;gap:6px">
+<div onclick="openSub('Deposit')" style="display:flex;align-items:center;gap:4px;background:#05051a;border:1px solid #00e5ff;border-radius:20px;padding:6px 8px;cursor:pointer"><span style="font-size:14px">🪙</span><b id="homeBalance" style="font-size:14px;color:#ffd700">0</b><span id="homeRefreshIcon" style="color:#00e5ff;font-size:14px;display:inline-block">↻</span></div>
+<div onclick="openSub('Deposit')" style="position:relative;background:linear-gradient(180deg,#00e5ff,#0077ff);color:#fff;padding:8px 12px;border-radius:8px;font-weight:900;font-size:14px;cursor:pointer">Deposit ▼<span style="position:absolute;top:-8px;right:-4px;background:#ff3b3b;color:#fff;font-size:9px;font-weight:900;padding:1px 4px;border-radius:8px">+5%</span></div>
+</div>
+</div>
+
+<!-- DASHBOARD START -->
+<div style="margin:10px 12px">
+<div style="background:#05051a;border:1px solid #00e5ff;border-radius:16px;padding:16px;box-shadow:0 0 18px rgba(0,229,255,.35)">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;color:#fff">👋 Welcome Back</span><span style="background:#01010f;border:1px solid #ffd700;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:900;color:#ffd700">👑 <span id="dashVip">VIP 0</span></span></div>
+<div style="font-size:12px;margin-top:12px;color:#8a9ab8">Total Balance</div>
+<div style="font-size:30px;font-weight:900;color:#fff">🪙 <span style="color:#ffd700">PKR <span id="dashBalance">0</span></span></div>
+<div style="display:flex;gap:8px;margin-top:12px">
+<div style="flex:1;background:#01010f;border:1px solid #1e3a8a;border-radius:10px;padding:8px;text-align:center"><div style="font-size:11px;color:#8a9ab8">Aaj Win</div><b style="font-size:14px;color:#ffd700">PKR 0</b></div>
+<div style="flex:1;background:#01010f;border:1px solid #1e3a8a;border-radius:10px;padding:8px;text-align:center"><div style="font-size:11px;color:#8a9ab8">Total Deposit</div><b style="font-size:14px;color:#fff">PKR 0</b></div>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-top:12px;text-align:center">
+<div onclick="openSub('Deposit')" style="background:#05051a;border:1px solid #00e5ff;border-radius:12px;padding:12px 4px;cursor:pointer;box-shadow:0 0 12px rgba(0,229,255,.25)"><div style="font-size:24px">💰</div><b style="font-size:12px;color:#fff">Deposit</b></div>
+<div onclick="openSub('Withdraw')" style="background:#05051a;border:1px solid #00e5ff;border-radius:12px;padding:12px 4px;cursor:pointer;box-shadow:0 0 12px rgba(0,229,255,.25)"><div style="font-size:24px">💳</div><b style="font-size:12px;color:#fff">Withdraw</b></div>
+<div onclick="openSub('VIP')" style="background:#05051a;border:1px solid #00e5ff;border-radius:12px;padding:12px 4px;cursor:pointer;box-shadow:0 0 12px rgba(0,229,255,.25)"><div style="font-size:24px">👑</div><b style="font-size:12px;color:#fff">VIP</b></div>
+<div onclick="openPromo()" style="background:#05051a;border:1px solid #00e5ff;border-radius:12px;padding:12px 4px;cursor:pointer;box-shadow:0 0 12px rgba(0,229,255,.25)"><div style="font-size:24px">🎁</div><b style="font-size:12px;color:#fff">Promo</b></div>
+</div>
+
+<div onclick="openInvite()" style="display:flex;justify-content:space-between;align-items:center;background:#05051a;border:1px solid #ffd700;border-radius:12px;padding:12px 14px;margin-top:12px;cursor:pointer;box-shadow:0 0 12px rgba(255,215,0,.25)"><div><b style="font-size:14px;color:#fff">🎁 Invite Dost - <span style="color:#ffd700">PKR 600 Pao</span></b><div style="font-size:11px;color:#8a9ab8">Link share karo, bonus pao</div></div><b style="color:#00e5ff">›</b></div>
+</div>
+<!-- DASHBOARD END -->
+<div style="padding:0 12px;font-size:12px;color:#aaa;white-space:nowrap;overflow:hidden">🔊 <b style="color:#00e5ff">S999 official website 【S999.cc】</b> Collection ~ Must</div>
+<div style="display:flex;gap:16px;padding:12px;overflow-x:auto;font-size:13px;font-weight:700"><span style="color:#00e5ff">🔥 Hot</span><span>🎮 Mini Games</span><span>🎰 Slot</span><span>🃏 Poker</span><span>🎣 Fishing</span></div>
+<div style="padding:0 12px;display:flex;justify-content:space-between;align-items:center"><b>🔥 Hot</b><span style="border:1px solid #00e5ff;color:#00e5ff;padding:4px 12px;border-radius:20px;font-size:12px">← All →</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:12px">
+<div onclick="openGame('game2')" style="position:relative;background:repeating-conic-gradient(from 0deg at 50% 35%,#2a0a0a 0deg 10deg,#1a0505 10deg 20deg),linear-gradient(180deg,#2a0a0a,#7a1515);border:1px solid #00e5ff;border-radius:12px;padding:22px 6px 10px;text-align:center;cursor:pointer;overflow:hidden"><span style="position:absolute;left:4px;top:4px;background:#ff3b3b;color:#fff;font-size:9px;font-weight:900;padding:2px 5px;border-radius:4px;transform:rotate(-8deg)">HOT</span><span style="position:absolute;right:5px;top:4px;width:20px;height:20px;background:#888;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff">★</span><div style="font-size:22px;font-weight:900;color:#ffd700;line-height:1;text-shadow:0 0 8px #ffd700">◆</div><div style="width:68px;height:58px;margin:2px auto;filter:drop-shadow(0 0 8px #ff2d55)"><svg viewBox="0 0 1411 1247" style="width:100%;height:100%;display:block"><use href="#aviatorPlane"/></svg></div><div style="color:#ff2d55;font-weight:900;font-style:italic;font-size:21px;line-height:1;text-shadow:0 0 10px #ff2d55">Aviator</div><div style="width:32px;height:3px;background:#ff2d55;margin:3px auto 1px;border-radius:2px"></div><div style="width:22px;height:2px;background:#ff2d55;margin:0 auto;border-radius:2px"></div><div style="font-size:14px;font-weight:900;color:#fff;margin-top:8px">Aviator</div></div>
+
+<div onclick="openGame('game2b')" style="position:relative;background:repeating-conic-gradient(from 0deg at 50% 35%,#2a0a0a 0deg 10deg,#1a0505 10deg 20deg),linear-gradient(180deg,#2a0a0a,#7a1515);border:1px solid #00e5ff;border-radius:12px;padding:22px 6px 10px;text-align:center;cursor:pointer;overflow:hidden"><span style="position:absolute;left:4px;top:4px;background:#ff3b3b;color:#fff;font-size:9px;font-weight:900;padding:2px 5px;border-radius:4px;transform:rotate(-8deg)">HOT</span><span style="position:absolute;right:5px;top:4px;width:20px;height:20px;background:#888;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff">★</span><div style="font-size:22px;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#00ff66,#00e5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none">WG</div><div style="width:68px;height:58px;margin:2px auto;filter:drop-shadow(0 0 8px #ff2d55)"><svg viewBox="0 0 1411 1247" style="width:100%;height:100%;display:block"><use href="#aviatorPlane"/></svg></div><div style="color:#ff2d55;font-weight:900;font-style:italic;font-size:21px;line-height:1;text-shadow:0 0 10px #ff2d55">Aviator</div><div style="width:32px;height:3px;background:#ff2d55;margin:3px auto 1px;border-radius:2px"></div><div style="width:22px;height:2px;background:#ff2d55;margin:0 auto;border-radius:2px"></div><div style="font-size:14px;font-weight:900;color:#fff;margin-top:8px">Aviator</div></div>
+
+<div onclick="openGame('game2c')" style="position:relative;background:repeating-conic-gradient(from 0deg at 50% 35%,#2a0a0a 0deg 10deg,#1a0505 10deg 20deg),linear-gradient(180deg,#2a0a0a,#7a1515);border:1px solid #00e5ff;border-radius:12px;padding:22px 6px 10px;text-align:center;cursor:pointer;overflow:hidden"><span style="position:absolute;left:4px;top:4px;background:#ff3b3b;color:#fff;font-size:9px;font-weight:900;padding:2px 5px;border-radius:4px;transform:rotate(-8deg)">HOT</span><span style="position:absolute;right:5px;top:4px;width:20px;height:20px;background:#888;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff">★</span><div style="font-size:12px;font-weight:900;color:#fff;letter-spacing:1px;text-shadow:-1px 0 #000,1px 0 #000,0 -1px #000,0 1px #000;border:1px solid #fff;border-radius:4px;display:inline-block;padding:1px 5px;background:#222">SPRIBE</div><div style="width:68px;height:58px;margin:2px auto;filter:drop-shadow(0 0 8px #ff2d55)"><svg viewBox="0 0 1411 1247" style="width:100%;height:100%;display:block"><use href="#aviatorPlane"/></svg></div><div style="color:#ff2d55;font-weight:900;font-style:italic;font-size:21px;line-height:1;text-shadow:0 0 10px #ff2d55">Aviator</div><div style="width:32px;height:3px;background:#ff2d55;margin:3px auto 1px;border-radius:2px"></div><div style="width:22px;height:2px;background:#ff2d55;margin:0 auto;border-radius:2px"></div><div style="font-size:14px;font-weight:900;color:#fff;margin-top:8px">Aviator</div></div>
+
+<div onclick="openGame('game1')" style="background:none;border-radius:12px;padding:0;overflow:hidden;text-align:center;cursor:pointer;border:none">
+<img src="https://i.postimg.cc/g2NGRKbz/file-00000000e05c82109263feac83bc03ee.png" style="width:100%;height:auto;object-fit:contain;display:block">
+<div style="font-size:12px;padding-bottom:8px">Chicken Road 2.0</div>
+</div>
+<div onclick="openGame('game3')" style="background:linear-gradient(180deg,#4a0080,#1a0033 60%,#ff00aa);border:1px solid #ff00aa;border-radius:12px;padding:22px 6px 10px;text-align:center;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 0 16px rgba(255,0,170,.5)"><span style="position:absolute;left:4px;top:4px;background:#ff3b3b;color:#fff;font-size:9px;font-weight:900;padding:2px 5px;border-radius:4px;transform:rotate(-8deg)">HOT</span><span style="position:absolute;right:5px;top:4px;width:20px;height:20px;background:#888;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff">★</span><div style="font-size:20px;font-weight:900;background:linear-gradient(90deg,#00ff66,#00e5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent">WG</div><div style="font-size:34px;filter:drop-shadow(0 0 10px #ffd700)">🎰</div><div style="font-size:15px;font-weight:900;color:#ffd700;text-shadow:0 0 10px #ffd700;margin-top:2px">WG Slot</div><div style="font-size:11px;color:#fff">WG Slot</div></div>
+<div onclick="openGame('game4')" style="background:linear-gradient(180deg,#00c853,#003300 55%,#0a2a00);border:1px solid #00ff66;border-radius:12px;padding:22px 6px 10px;text-align:center;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 0 16px rgba(0,255,102,.5)"><span style="position:absolute;left:4px;top:4px;background:#ff3b3b;color:#fff;font-size:9px;font-weight:900;padding:2px 5px;border-radius:4px;transform:rotate(-8deg)">HOT</span><span style="position:absolute;right:5px;top:4px;width:20px;height:20px;background:#888;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff">★</span><div style="font-size:34px;filter:drop-shadow(0 0 10px #fff)">🏏</div><div style="font-size:16px;font-weight:900;color:#fff;text-shadow:0 0 10px #00ff66;margin-top:2px">9Wickets</div><div style="font-size:11px;color:#ccffcc">9Wickets S</div><div style="font-size:11px;color:#ffd700;margin-top:2px">🏆 Cricket • Live</div></div>
+<!-- 1 - PLINKO - 6 WALA - HTML KE ANDAR -->
+<div onclick="openGame('game5')" class="gcard" style="background:linear-gradient(180deg,#ff2d95,#7a00ff 50%,#12002e);border:2px solid #ffd700;border-radius:12px;padding:22px 6px 10px;text-align:center;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 0 22px rgba(255,45,149,.8),0 0 30px rgba(255,215,0,.4)"><span style="position:absolute;left:4px;top:4px;background:linear-gradient(90deg,#ffd700,#ff9a00);color:#000;font-size:9px;font-weight:900;padding:2px 6px;border-radius:4px;transform:rotate(-8deg);box-shadow:0 0 10px #ffd700">👑 TOP</span><span style="position:absolute;right:5px;top:4px;width:20px;height:20px;background:#888;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff">★</span><svg viewBox="0 0 100 100" style="width:68px;height:68px;display:block;margin:0 auto"><rect width="100" height="100" rx="14" fill="#3b1a7a"/><rect width="100" height="100" rx="14" fill="url(#pbg)"/><defs><linearGradient id="pbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a2ea6"/><stop offset="1" stop-color="#2a0a4a"/></linearGradient></defs><g fill="#fff"><circle cx="50" cy="18" r="3"/><circle cx="40" cy="30" r="3"/><circle cx="60" cy="30" r="3"/><circle cx="30" cy="42" r="3"/><circle cx="50" cy="42" r="3"/><circle cx="70" cy="42" r="3"/><circle cx="20" cy="54" r="3"/><circle cx="40" cy="54" r="3"/><circle cx="60" cy="54" r="3"/><circle cx="80" cy="54" r="3"/></g><circle cx="50" cy="66" r="7" fill="#ffd700"/><circle cx="30" cy="78" r="6" fill="#ff2d95"/><circle cx="70" cy="78" r="6" fill="#00e5ff"/><text x="50" y="95" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" font-family="Arial">PLINKO</text></svg><div style="font-size:14px;font-weight:900;color:#fff;margin-top:6px">Plinko</div><div style="font-size:11px;color:#aaa">Plinko</div></div>
+<!-- 2 - WG SLOT - 777 WALA -->
+<div onclick="openGame('game6')" class="gcard" style="background:linear-gradient(180deg,#ffd700,#ffcc00 40%,#8a5a00);border:2px solid #fff;border-radius:12px;padding:22px 6px 10px;text-align:center;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 0 22px rgba(255,215,0,.9),0 0 30px rgba(255,200,0,.5)"><span style="position:absolute;left:4px;top:4px;background:#000;color:#ffd700;font-size:9px;font-weight:900;padding:2px 6px;border-radius:4px;transform:rotate(-8deg);border:1px solid #ffd700">💰COIN</span><span style="position:absolute;right:5px;top:4px;width:20px;height:20px;background:#888;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff">★</span><div style="text-align:left;padding-left:4px;line-height:1"><span style="font-size:20px;font-weight:900;background:linear-gradient(90deg,#00ff66,#00e5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent">WG</span></div><div style="font-size:16px;font-weight:900;color:#ffcc00;text-shadow:0 0 8px #ffcc00;margin-top:2px">10000x</div><div style="font-size:26px;font-weight:900;color:#fff;background:#d40000;border:2px solid #fff;border-radius:8px;margin:4px 2px;padding:2px 0;text-shadow:0 0 6px #ffd700">777</div><div style="font-size:14px">🪙🪙🪙</div><div style="font-size:13px;font-weight:900;color:#fff;margin-top:2px">WG Slot</div></div>
+
+<!-- 3 - WG CRASH - ROCKET WALA -->
+<div onclick="openGame('game7')" class="gcard" style="background:linear-gradient(180deg,#87ceeb,#ff9a3d 70%,#ff6b00);border:1px solid #00e5ff;border-radius:12px;padding:22px 6px 10px;text-align:center;cursor:pointer;position:relative;overflow:hidden"><span style="position:absolute;left:4px;top:4px;background:#ff3b3b;color:#fff;font-size:9px;font-weight:900;padding:2px 5px;border-radius:4px;transform:rotate(-8deg)">HOT</span><span style="position:absolute;right:5px;top:4px;width:20px;height:20px;background:#888;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff">★</span><div style="text-align:left;padding-left:4px;line-height:1"><span style="font-size:22px;font-weight:900;background:linear-gradient(90deg,#00ff66,#00e5ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent">WG</span></div><div style="font-size:44px;line-height:1;margin:4px 0 0;filter:drop-shadow(0 0 8px #ff2d55)">🚀</div><div style="font-size:13px;font-weight:900;color:#fff;margin-top:2px">Crash</div></div>
+
+<!-- 4 - MINES - SCREENSHOT WALA -->
+<div onclick="openGame('game8')" class="gcard" style="background:linear-gradient(180deg,#2a5cff,#0a2a9a 55%,#5a0aa0);border:1px solid #00e5ff;border-radius:12px;padding:22px 6px 10px;text-align:center;cursor:pointer;position:relative;overflow:hidden"><span style="position:absolute;left:4px;top:4px;background:#ff3b3b;color:#fff;font-size:9px;font-weight:900;padding:2px 5px;border-radius:4px;transform:rotate(-8deg)">HOT</span><span style="position:absolute;right:5px;top:4px;width:20px;height:20px;background:#888;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff">★</span><div style="text-align:left;padding-left:4px;line-height:1"><div style="font-size:26px;font-weight:900;color:#fff">Mi</div><div style="font-size:15px;font-weight:900;color:#fff">Mines</div></div><div style="font-size:30px;line-height:1.1;margin:6px 0 2px">⭐⭐<br>💣</div><div style="font-size:13px;font-weight:900;color:#fff">Mines</div></div>
+
+<!-- 5 - COIN TASK -->
+<div onclick="openGame('game9')" class="gcard" style="background:linear-gradient(180deg,#ff00aa 0%,#ffd700 30%,#00e5ff 60%,#7a00ff 100%);border:3px solid #ffd700;border-radius:12px;padding:22px 6px 10px;text-align:center;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 0 25px rgba(255,215,0,1),0 0 35px rgba(255,0,170,.7),0 0 35px rgba(0,229,255,.6)"><span style="position:absolute;left:4px;top:4px;background:linear-gradient(90deg,#ffd700,#ff00aa);color:#fff;font-size:9px;font-weight:900;padding:2px 7px;border-radius:4px;transform:rotate(-8deg);box-shadow:0 0 12px #ffd700;z-index:2">💰COIN</span><span style="position:absolute;right:5px;top:4px;width:20px;height:20px;background:#fff;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#ff00aa;z-index:2">★</span><div class="gspin" style="font-size:58px;line-height:1;filter:drop-shadow(0 0 14px #fff) drop-shadow(0 0 22px #ffd700)">🪙</div><div style="font-size:24px;font-weight:900;color:#fff;text-shadow:0 0 12px #000,0 0 18px #ffd700;margin-top:4px">+ COIN</div><div style="font-size:19px;font-weight:900;color:#fff;margin-top:2px;text-shadow:0 0 10px #000">Coin Task</div><div style="font-size:11px;color:#fff;text-shadow:0 0 8px #000">✨ Earn Coin ✨</div></div>
+
+<!-- HUMAN CRUSH - 2 WALA - FULL RED TILE - HTML KE ANDAR -->
+<div onclick="openGame('game10')" class="gcard" style="background:linear-gradient(180deg,#8b0000,#3a0000);border:1px solid #ff3b3b;border-radius:12px;padding:22px 6px 10px;text-align:center;cursor:pointer;position:relative;overflow:hidden"><span style="position:absolute;left:4px;top:4px;background:#ff3b3b;color:#fff;font-size:9px;font-weight:900;padding:2px 5px;border-radius:4px;transform:rotate(-8deg)">HOT</span><span style="position:absolute;right:5px;top:4px;width:20px;height:20px;background:#888;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff">★</span><svg viewBox="0 0 100 100" style="width:68px;height:68px;display:block;margin:0 auto"><rect width="100" height="100" rx="14" fill="#cc0000"/><rect x="8" y="8" width="26" height="26" rx="4" fill="#ff4444"/><rect x="38" y="8" width="26" height="26" rx="4" fill="#ff2222"/><rect x="68" y="8" width="26" height="26" rx="4" fill="#ff4444"/><rect x="8" y="38" width="26" height="26" rx="4" fill="#ff2222"/><rect x="68" y="38" width="26" height="26" rx="4" fill="#ff4444"/><rect x="8" y="68" width="26" height="26" rx="4" fill="#ff4444"/><rect x="68" y="68" width="26" height="26" rx="4" fill="#ff2222"/><circle cx="50" cy="38" r="8" fill="#fff"/><line x1="50" y1="46" x2="50" y2="62" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line x1="50" y1="52" x2="40" y2="58" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line x1="50" y1="52" x2="60" y2="58" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line x1="50" y1="62" x2="42" y2="74" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line x1="50" y1="62" x2="58" y2="74" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M38 78 L50 70 L62 78 L62 88 L38 88 Z" fill="#ffcc00"/><text x="50" y="95" text-anchor="middle" font-size="7" font-weight="900" fill="#fff" font-family="Arial">HUMAN CRUSH</text></svg><div style="font-size:14px;font-weight:900;color:#fff;margin-top:6px">Human Crush</div><div style="font-size:11px;color:#aaa">Human Crush</div></div>
+
+<!-- 4 - FLYING CAR - 1 WALA - HTML KE ANDAR -->
+<div onclick="openGame('game11')" class="gcard" style="background:linear-gradient(180deg,#00e5ff,#0077ff 45%,#001a4a);border:2px solid #fff;border-radius:12px;padding:22px 6px 10px;text-align:center;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 0 22px rgba(0,229,255,.9),0 0 30px rgba(0,119,255,.5);height:150px;box-sizing:border-box"><span style="position:absolute;left:4px;top:4px;background:linear-gradient(90deg,#00e5ff,#0077ff);color:#fff;font-size:9px;font-weight:900;padding:2px 6px;border-radius:4px;transform:rotate(-8deg);box-shadow:0 0 10px #00e5ff;z-index:2">🚗 SUPER HOT</span><span style="position:absolute;right:5px;top:4px;width:20px;height:20px;background:#888;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff;z-index:2">★</span><svg viewBox="140 150 510 230" style="width:100%;height:62px;display:block;margin:0 auto"><defs><linearGradient id="sky2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#090d16"/><stop offset="50%" stop-color="#172038"/><stop offset="100%" stop-color="#2a1f47"/></linearGradient><linearGradient id="car2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f8fafc"/><stop offset="45%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient><linearGradient id="trim2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="glass2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85"/><stop offset="50%" stop-color="#0284c7" stop-opacity="0.7"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0.95"/></linearGradient><linearGradient id="thrust2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff"/><stop offset="30%" stop-color="#38bdf8"/><stop offset="70%" stop-color="#3b82f6" stop-opacity="0.5"/><stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/></linearGradient></defs><rect width="800" height="500" fill="none"/><g fill="#fff" opacity="0.7"><circle cx="90" cy="60" r="1.5"/><circle cx="340" cy="85" r="2"/><circle cx="620" cy="70" r="1.8"/><circle cx="150" cy="120" r="1"/></g><circle cx="650" cy="120" r="42" fill="#f1f5f9" opacity="0.15"/><g opacity="0"></g><g><polygon points="620,255 800,220 800,315" fill="#fef08a" opacity="0.2"/><path d="M195 225 L155 175 L195 175 L235 220 Z" fill="url(#trim2)"/><path d="M175 255 C175 225 210 215 255 215 L310 175 C345 155 435 155 485 185 L560 220 C605 225 635 240 635 262 C635 278 610 285 575 285 L210 285 C185 285 175 272 175 255 Z" fill="url(#car2)"/><path d="M285 212 L322 182 C355 164 430 164 472 190 L525 218 C460 222 340 222 285 212 Z" fill="url(#glass2)" stroke="#7dd3fc" stroke-width="1.5"/><path d="M330 185 C365 172 415 172 450 188" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/><path d="M190 272 L620 272 C610 284 590 288 565 288 L215 288 C198 288 192 280 190 272 Z" fill="url(#trim2)"/><path d="M210 252 L580 256" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/><rect x="163" y="236" width="16" height="26" rx="4" fill="#1e293b"/><ellipse cx="155" cy="249" rx="18" ry="8" fill="#38bdf8"/><path d="M595 245 L628 253 L622 260 L592 252 Z" fill="#fef08a"/><g transform="translate(265,282)"><polygon points="-28,12 28,12 16,65 -16,65" fill="url(#thrust2)"/><rect x="-38" y="-14" width="76" height="24" rx="12" fill="url(#trim2)" stroke="#64748b" stroke-width="2"/><rect x="-30" y="6" width="60" height="5" rx="2.5" fill="#38bdf8"/></g><g transform="translate(525,282)"><polygon points="-28,12 28,12 16,65 -16,65" fill="url(#thrust2)"/><rect x="-38" y="-14" width="76" height="24" rx="12" fill="url(#trim2)" stroke="#64748b" stroke-width="2"/><rect x="-30" y="6" width="60" height="5" rx="2.5" fill="#38bdf8"/></g></g></svg><div style="font-size:14px;font-weight:900;color:#fff;margin-top:6px">SkyRush</div><div style="font-size:11px;color:#cceeff">SkyRush</div><div style="font-size:11px;color:#ffd700;margin-top:2px">🚗 Fly • Win</div></div>
+
+<!-- 8 - CHICKEN ROAD HOT -->
+<div onclick="openGame('game12')" style="background:none;border-radius:12px;padding:0;overflow:hidden;text-align:center;cursor:pointer;border:none;position:relative;height:150px;box-sizing:border-box;display:flex;flex-direction:column">
+<span style="position:absolute;left:4px;top:4px;background:#ff3b3b;color:#fff;font-size:9px;font-weight:900;padding:2px 5px;border-radius:4px;transform:rotate(-8deg);z-index:2">HOT</span>
+<span style="position:absolute;right:5px;top:4px;width:20px;height:20px;background:#888;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff;z-index:2">★</span>
+<img src="https://i.postimg.cc/d09nJnXd/file-00000000268882119f00ef15938f5a27.png" style="width:100%;height:128px;object-fit:cover;display:block;flex:1">
+<div style="font-size:12px;padding-bottom:8px">Chicken HOT 2.0</div>
+</div>
+<!-- 8 BAND ^^^ -->
+
+<!-- 9 - TEEN PATTI - CHICKEN HOT JESA COLOR - NO LINK -->
+<div onclick="openGame('game13')" style="background:linear-gradient(180deg,#ff9a00 0%,#ff2d55 45%,#7a00ff 100%);border:1px solid #ffd700;border-radius:12px;padding:22px 6px 10px;text-align:center;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 0 20px rgba(255,150,0,.6);height:150px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center">
+<span style="position:absolute;left:4px;top:4px;background:#ff3b3b;color:#fff;font-size:9px;font-weight:900;padding:2px 5px;border-radius:4px;transform:rotate(-8deg);z-index:3">HOT</span>
+<span style="position:absolute;right:5px;top:4px;width:20px;height:20px;background:#888;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff;z-index:3">★</span>
+
+<!-- Coins - Chicken Hot jese -->
+<span style="position:absolute;left:4px;top:38px;font-size:16px;filter:drop-shadow(0 0 5px #ffd700);z-index:1">🪙</span>
+<span style="position:absolute;right:4px;bottom:28px;font-size:16px;filter:drop-shadow(0 0 5px #ffd700);z-index:1">🪙</span>
+<span style="position:absolute;left:8px;bottom:32px;font-size:12px;z-index:1">✨</span>
+<span style="position:absolute;right:8px;top:42px;font-size:12px;z-index:1">✨</span>
+
+<!-- Chamakte Patte -->
+<div style="display:flex;justify-content:center;gap:4px;margin-top:4px;position:relative;z-index:2">
+<span style="background:#fff;color:#e11d48;font-size:17px;font-weight:900;padding:7px 8px;border-radius:6px;transform:rotate(-10deg);box-shadow:0 4px 12px rgba(0,0,0,.5),0 0 12px #fff">A♥</span>
+<span style="background:#fff;color:#111;font-size:17px;font-weight:900;padding:7px 8px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.5),0 0 12px #fff;margin-top:-4px">K♠</span>
+<span style="background:#fff;color:#e11d48;font-size:17px;font-weight:900;padding:7px 8px;border-radius:6px;transform:rotate(10deg);box-shadow:0 4px 12px rgba(0,0,0,.5),0 0 12px #fff">Q♦</span>
+</div>
+
+<div style="font-size:16px;font-weight:900;color:#fff;margin-top:10px;position:relative;z-index:2;text-shadow:0 2px 0 #ff2d55,0 0 12px #ffd700;letter-spacing:.5px">Teen Patti</div>
+<div style="font-size:12px;font-weight:900;color:#ffd700;position:relative;z-index:2;text-shadow:0 0 8px #000">🪙 Teen Patti 🪙</div>
+</div>
+<!-- 14 - FLYX COIN -->
+<div onclick="openGame('game14')" class="gcard" style="background:linear-gradient(180deg,#ff6a00 0%,#000 55%,#ff6a00 100%);border:1px solid #ffb300;border-radius:12px;padding:22px 6px 10px;text-align:center;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 0 20px rgba(255,106,0,.6);height:150px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center">
+<span style="position:absolute;left:4px;top:4px;background:#ff3b3b;color:#fff;font-size:9px;font-weight:900;padding:2px 5px;border-radius:4px;transform:rotate(-8deg);z-index:3">HOT</span>
+<span style="position:absolute;right:5px;top:4px;width:20px;height:20px;background:#888;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff;z-index:3">★</span>
+<span style="position:absolute;left:6px;top:40px;font-size:14px;z-index:1">☁</span>
+<span style="position:absolute;right:6px;top:50px;font-size:14px;z-index:1">☁</span>
+<div style="font-size:44px;line-height:1;filter:drop-shadow(0 0 10px #ffb300)">🦸</div>
+<div style="font-size:20px;font-weight:900;font-style:italic;color:#fff;margin-top:6px;position:relative;z-index:2;text-shadow:0 0 10px #ff6a00">Fly<span style="color:#ff6a00">X</span></div>
+<div style="font-size:12px;font-weight:900;color:#ffd700;position:relative;z-index:2">🪙 FlyX Coin 🪙</div>
+</div>
+<!-- 14 BAND ^^^ -->
+<!-- 9 BAND ^^^ -->
+
+</div>
+<!-- GRID BAND ^^^ -->
+
+<!-- BOTTOM MENU -->
+<div style="position:sticky;bottom:0;background:#01010f;display:flex;justify-content:space-around;align-items:flex-start;padding:8px 0 10px;border-top:1px solid #00e5ff;font-size:13px;text-align:center;z-index:50">
+<div style="color:#00ff66;text-shadow:0 0 10px #00ff66;flex:1;line-height:1.2"><div style="font-size:28px">⌂</div><div style="margin-top:2px">Home</div></div>
+<div onclick="openPromo()" style="color:#ccc;flex:1;line-height:1.2;cursor:pointer"><div style="font-size:28px">🎁</div><div style="margin-top:2px">Promo</div></div>
+<div onclick="openInvite()" style="color:#ccc;flex:1;line-height:1.2;position:relative;cursor:pointer"><div style="position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#2ecc71;color:#fff;font-size:9px;font-weight:900;padding:2px 6px;border-radius:10px;white-space:nowrap;z-index:2">15-999</div><div style="font-size:28px">🎁</div><div style="margin-top:2px">Invite</div></div>
+<div onclick="openSupport()" style="color:#ccc;flex:1;line-height:1.2;cursor:pointer"><div style="font-size:28px">🎧</div><div style="margin-top:2px">Support</div></div>
+<div onclick="openProfile()" style="color:#ccc;flex:1;line-height:1.2;cursor:pointer"><div style="font-size:28px">👤</div><div style="margin-top:2px">Profile</div></div>
+</div>
+<!-- BOTTOM MENU BAND ^^^ -->
+
+<div id="userBalance" style="display:none">Rs 999</div>
+</div>
+<!-- HOMEPAGE BAND ^^^ -->
+<script>
+function sw(t){document.getElementById('tReg').classList.toggle('on',t==='reg');document.getElementById('tLog').classList.toggle('on',t==='log');document.getElementById('regBox').classList.toggle('hide',t!=='reg');document.getElementById('logBox').classList.toggle('hide',t!=='log')}
+function setType(el){document.querySelectorAll('.reg-type span').forEach(s=>{s.className='off'});el.className='on'}
+function toggle(id){let e=document.getElementById(id);e.type=e.type==='password'?'text':'password'}
+function strength(){let v=document.getElementById('p1').value.length;let ids=['s1','s2','s3','s4'];ids.forEach((id,i)=>{let el=document.getElementById(id);el.className=i<Math.ceil(v/3)?(v<6?'on1':'on2'):''})}
+let GAME_LINKS={
+game1:'https://h49713899-ops.github.io/Chicken-Road-2/',
+game2:'https://h49713899-ops.github.io/Aviator/',
+game2b:'https://h49713899-ops.github.io/WG-Aviator/',
+game2c:'https://h49713899-ops.github.io/Aviator---Provably-Fair/',
+game3:'https://h49713899-ops.github.io/SLOTS/',
+game4:'',
+game5:'https://h49713899-ops.github.io/PLINKO/',
+game6:'',
+game7:'https://h49713899-ops.github.io/WG-Rocket-Crash/',
+game8:'https://h49713899-ops.github.io/MINES/',
+game9:'https://h49713899-ops.github.io/Coin-Task/',
+game10:'https://h49713899-ops.github.io/Human-Crush/',
+game11:'https://h49713899-ops.github.io/SkyRush/',
+game12:'',
+game13:'https://h49713899-ops.github.io/TEEN-PATTI/',
+game14:'https://h49713899-ops.github.io/FlyX/',
+};
+function hideAll(){['homePage','profilePage','subPage','invitePage','promoPage','supportPage','chatPage'].forEach(id=>{let e=document.getElementById(id);if(e){e.style.display='none';e.classList.add('hide');}});let r=document.querySelector('.phone');if(r){r.style.display='none';r.classList.add('hide');}}
+let backStack=[];
+function showPage(id,fromBack){
+hideAll();let p=document.getElementById(id);if(!p)return;p.style.display='block';p.classList.remove('hide');window.scrollTo(0,0);
+if(!fromBack){
+backStack.push(id);
+try{history.pushState({page:id},'', '#'+id);}catch(e){}
+}
+}
+window.addEventListener('popstate',function(e){
+let gp=document.getElementById('gameFramePage');
+if(gp && gp.style.display!=='none' && gp.style.display!==''){
+closeGame();return;
+}
+if(backStack.length>1){backStack.pop();let prev=backStack[backStack.length-1];showPage(prev,true);}
+else{backStack=['homePage'];showPage('homePage',true);}
+});
+async function done(btn){
+if(!lockBtn(btn,'⏳ Register Ho Raha...')) return;
+try{
+let name=document.getElementById('regName')?.value.trim()||'';
+let mobile=document.getElementById('regMobile')?.value.trim()||'';
+let email=document.getElementById('regEmail')?.value.trim()||'';
+let p1=document.getElementById('p1')?.value||'';
+let p2=document.getElementById('p2')?.value||'';
+if(!name){alert('Apna Name Likho');unlockBtn(btn);return;}
+if(!mobile||mobile.length<10){alert('Mobile Number Sahi Likho');unlockBtn(btn);return;}
+if(!email||!email.includes('@')){alert('Gmail Sahi Likho');unlockBtn(btn);return;}
+if(!p1||p1.length<4){alert('Password Min 4 Likho');unlockBtn(btn);return;}
+if(p1!==p2){alert('Dono Password Same Nahi Hain');unlockBtn(btn);return;}
+let {data:oldUser}=await sb.from('users').select('id').eq('number',mobile).maybeSingle();
+if(oldUser){alert('Ye Number pehle se Register hai, Login karo');sw('log');unlockBtn(btn);return;}
+let uid='92'+Math.floor(100000000+Math.random()*899999999);
+let pin=document.getElementById('regPin')?.value.trim()||'';
+if(!pin||pin.length!==4){alert('4 Ank Withdraw PIN Likho');unlockBtn(btn);return;}
+let {error}=await sb.from('users').insert({id:uid,name:name,number:mobile,gmail:email,password:p1,pin:pin,balance:0,total_deposit:0,total_bit:0,vip:0});
+if(error){alert('Register nahi hua: '+error.message);unlockBtn(btn);return;}
+localStorage.setItem('s999_uid',uid);
+localStorage.setItem('s999_name',name);
+localStorage.setItem('s999_mobile',mobile);
+localStorage.setItem('s999_email',email);
+localStorage.setItem('s999_bal',0);
+S999_USER_ID=uid;
+showPage('homePage');
+await syncBalance();
+alert('Account Ban Gaya!\nID: '+uid);
+}catch(e){alert(e.message);} unlockBtn(btn);
+}
+async function doLogin(btn){
+if(!lockBtn(btn,'⏳ Login Ho Raha...')) return;
+try{
+let u=document.getElementById('logUser').value.trim();
+let p=document.getElementById('lp').value.trim();
+if(!u||!p){alert('Number / Email + Password likho');unlockBtn(btn);return;}
+let q=u.includes('@')?sb.from('users').select('*').eq('gmail',u).single():sb.from('users').select('*').eq('number',u).single();
+let {data}=await q;
+if(!data||data.password!==p){alert('Number / Password Ghalat Hai');unlockBtn(btn);return;}
+localStorage.setItem('s999_uid',data.id);
+localStorage.setItem('s999_name',data.name);
+localStorage.setItem('s999_mobile',data.number);
+localStorage.setItem('s999_email',data.gmail);
+localStorage.setItem('s999_bal',data.balance);
+S999_USER_ID=data.id;
+await syncBalance();
+showPage('homePage');
+alert('Login Ho Gaya! Welcome '+data.name);
+}catch(e){alert(e.message);} unlockBtn(btn);
+}
+function doLogout(){
+localStorage.removeItem('s999_uid');
+localStorage.removeItem('s999_bal');
+S999_USER_ID='';
+location.reload();
+}
+// BALANCE - DATABASE SE LAO - Failed to fetch FIX
+let _syncBusy = false;
+async function syncBalance(showLoading){
+if(showLoading!==false){
+let ri=document.getElementById('homeRefreshIcon'); if(ri)ri.classList.add('spin');
+let hh=document.getElementById('homeBalance'); if(hh){hh.textContent='...';hh.style.opacity='0.5';}
+let dd=document.getElementById('dashBalance'); if(dd){dd.textContent='...';dd.style.opacity='0.5';}
+let pp=document.getElementById('profileBalance'); if(pp){pp.textContent='...';pp.style.opacity='0.5';}
+}
+let uid = localStorage.getItem('s999_uid');
+if(!uid) return;
+if(_syncBusy) return;
+_syncBusy = true;
+try{
+let {data, error} = await sb.from('users').select('*').eq('id',uid).single();
+if(error || !data){ _syncBusy = false; return; }
+localStorage.setItem('s999_bal',data.balance);
+localStorage.setItem('s999_name',data.name);
+localStorage.setItem('s999_total_dep',data.total_deposit||0);
+localStorage.setItem('s999_total_bit',data.total_bit||0);
+let ri2=document.getElementById('homeRefreshIcon'); if(ri2)ri2.classList.remove('spin');
+let h=document.getElementById('homeBalance'); if(h){h.textContent=data.balance;h.style.opacity='1';}
+let p=document.getElementById('profileBalance'); if(p){p.textContent=data.balance;p.style.opacity='1';}
+let d=document.getElementById('dashBalance'); if(d){d.textContent=data.balance;d.style.opacity='1';}
+let pn=document.getElementById('profileName'); if(pn) pn.textContent=data.name;
+let pi=document.getElementById('profileId'); if(pi) pi.textContent=data.id;
+let dv=document.getElementById('dashVip'); if(dv) dv.textContent='VIP '+data.vip;
+let mv=document.getElementById('menuVipLv'); if(mv) mv.textContent='VIP '+data.vip;
+}catch(e){ console.log('Net slow hai, dobara try hoga'); }
+_syncBusy = false;
+}
+// Har 2 second baad Balance check karo - Admin Approve karega to khud barh jayega - Bina Loading ke
+setInterval(()=>syncBalance(false), 2000);
+document.addEventListener('visibilitychange',function(){
+if(!document.hidden){syncBalance();setTimeout(syncBalance,1500);setTimeout(syncBalance,3000);}
+});
+window.addEventListener('focus',function(){syncBalance();});
+function openGame(id){
+let link=GAME_LINKS[id];
+if(!link||link===''){alert('Is game ka link abhi nahi dala - Baad me dalenge');return;}
+let uid = localStorage.getItem('s999_uid') || S999_USER_ID;
+if(!uid){alert('Pehle Login Karo');return;}
+let join = link.includes('?') ? '&' : '?';
+let finalLink = link + join + 'uid=' + uid;
+LAST_GAME_LINK = finalLink;
+
+// APP KE ANDER HI KHOLO - BAHAR NAHI
+let framePage = document.getElementById('gameFramePage');
+let frame = document.getElementById('gameFrame');
+frame.src = finalLink;
+framePage.style.display='flex';
+framePage.classList.remove('hide');
+window.scrollTo(0,0);
+}
+
+let LAST_GAME_LINK='';
+function openGameDirect(){ if(LAST_GAME_LINK) window.open(LAST_GAME_LINK,'_blank'); }
+function closeGame(){
+let framePage = document.getElementById('gameFramePage');
+let frame = document.getElementById('gameFrame');
+frame.src = 'about:blank';
+framePage.style.display='none';
+framePage.classList.add('hide');
+LAST_GAME_LINK = '';
+backStack = ['homePage'];
+showPage('homePage', true);
+let hh=document.getElementById('homeBalance'); if(hh){hh.textContent='...';hh.style.opacity='0.5';}
+let dd=document.getElementById('dashBalance'); if(dd){dd.textContent='...';dd.style.opacity='0.5';}
+syncBalance(true);
+setTimeout(syncBalance,1500);
+setTimeout(syncBalance,3000);
+}
+function logout(){showPage('homePage');let r=document.querySelector('.phone');if(r){r.style.display='block';r.classList.remove('hide');}}
+let pct=56;let bar=setInterval(()=>{pct+=1;if(pct>=100){pct=100;clearInterval(bar);let s1=document.getElementById('splash');if(s1)s1.style.display='none';let s2=document.getElementById('splash2');if(s2){s2.style.display='flex';setTimeout(()=>{s2.style.display='none';checkAutoLogin();},1500);}else{checkAutoLogin();}}let lp=document.getElementById('loadPct');if(lp)lp.textContent='Load uri '+pct+'%';let lf=document.getElementById('loadFill');if(lf)lf.style.width=pct+'%'},60)
+function showReg(){let r=document.querySelector('.phone');r.style.display='block';r.classList.remove('hide');hideAll();r.style.display='block';r.classList.remove('hide');}
+function openProfile(){showPage('profilePage');updateMenuVip();}
+function backHome(){if(backStack.length>1){history.back();}else{showPage('homePage');}}
+function backProfile(){if(backStack.length>1){history.back();}else{showPage('profilePage');}}
+function backProfile2(){if(backStack.length>1){history.back();}else{showPage('homePage');}}
+function backHome2(){showPage('homePage');}
+function openSub(name){
+hideAll();let s=document.getElementById('subPage');s.style.display='block';s.classList.remove('hide');
+document.getElementById('subTitle').textContent=name;
+let bal=localStorage.getItem('s999_bal')||0;
+let html='';
+if(name==='Deposit'){
+html=`<div style="text-align:left">
+<div style="font-size:13px;color:#8a9ab8">Current Balance</div><b style="font-size:22px;color:#ffd700">Rs ${bal}</b>
+<div style="font-size:14px;margin:14px 0 8px;font-weight:800">1. Payment Method Select Karo</div>
+<div style="display:flex;gap:10px">
+<div class="mc payBtn" onclick="selPay(this,'JazzCash')" id="payJazz" style="flex:1;background:#fff;border:2px solid #00e5ff;border-radius:12px;padding:12px 6px;text-align:center;cursor:pointer;color:#000;font-weight:900">
+<div class="ic" style="width:52px;height:52px;margin:0 auto">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<path d="M18 16 C39 18 57 35 58 50 C59 68 45 84 23 86 C15 87 9 84 8 80 C20 73 27 64 27 51 L27 25 C27 19 23 16 18 16Z" fill="#FFC20E"/>
+<path d="M82 16 C62 17 46 31 44 45 C42 58 50 70 62 76 C67 79 74 82 82 84 C74 76 70 67 70 52 C70 36 75 25 88 20 C91 18 88 16 82 16Z" fill="#ED1C24"/>
+</svg>
+</div>JazzCash
+</div>
+<div class="mc payBtn" onclick="selPay(this,'Easypaisa')" id="payEasy" style="flex:1;background:#fff;border:2px solid #00e5ff;border-radius:12px;padding:12px 6px;text-align:center;cursor:pointer;color:#000;font-weight:900">
+<div class="ic" style="width:52px;height:52px;margin:0 auto">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 32 C13 15 30 6 50 7 C70 8 88 17 88 32 C88 47 71 56 50 56 C29 55 11 47 12 32Z M31 31 C31 24 39 20 50 20 C61 20 69 24 69 31 C69 37 61 41 50 41 C39 41 31 37 31 31Z" fill="#292637" fill-rule="evenodd"/>
+<path d="M13 38 C18 54 32 64 50 65 C64 66 77 60 84 50 L94 57 C85 76 69 87 50 87 C28 87 12 70 9 49 C9 45 10 41 13 38Z" fill="#20BD5B"/>
+</svg>
+</div>Easypaisa
+</div>
+</div>
+<div id="selPayName" style="display:none">Easypaisa</div>
+<div style="font-size:14px;margin:16px 0 8px;font-weight:800">2. Amount Select Karo Ya Likho (100 - 50000)</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+<button onclick="setDep(100)" class="depBtn" style="background:#05051a;border:1px solid #00e5ff;color:#fff;padding:12px;border-radius:10px;font-weight:800">100</button>
+<button onclick="setDep(500)" class="depBtn" style="background:#05051a;border:1px solid #00e5ff;color:#fff;padding:12px;border-radius:10px;font-weight:800">500</button>
+<button onclick="setDep(1000)" class="depBtn" style="background:#05051a;border:1px solid #00e5ff;color:#fff;padding:12px;border-radius:10px;font-weight:800">1000</button>
+<button onclick="setDep(5000)" class="depBtn" style="background:#05051a;border:1px solid #00e5ff;color:#fff;padding:12px;border-radius:10px;font-weight:800">5000</button>
+<button onclick="setDep(10000)" class="depBtn" style="background:#05051a;border:1px solid #00e5ff;color:#fff;padding:12px;border-radius:10px;font-weight:800">10000</button>
+<button onclick="setDep(50000)" class="depBtn" style="background:#05051a;border:1px solid #00e5ff;color:#fff;padding:12px;border-radius:10px;font-weight:800">50000</button>
+</div>
+<input id="depAmt" type="number" min="100" max="50000" value="500" placeholder="Amount Likho 100 - 50000" style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#fff;padding:13px;border-radius:10px;margin-top:12px;font-size:16px;font-weight:800;text-align:center">
+<button onclick="doDeposit(this)" style="width:100%;background:linear-gradient(180deg,#00e5ff,#0077ff);border:none;color:#fff;padding:14px;border-radius:10px;font-weight:900;margin-top:14px">Deposit 5%</button>
+<div style="font-size:12px;color:#8a9ab8;margin-top:10px">+5% First Deposit Bonus milega</div></div>`;
+}
+if(name==='Withdraw'){
+html=`<div style="text-align:left">
+<div style="font-size:13px;color:#8a9ab8">Withdrawable Balance</div><b style="font-size:22px;color:#ffd700">Rs ${bal}</b>
+<div style="display:flex;gap:8px;margin-top:14px">
+<div class="mc payBtn" onclick="selWdMethod(this,'JazzCash')" style="flex:1;background:#fff;border:2px solid #00e5ff;border-radius:12px;padding:10px 4px;text-align:center;cursor:pointer;color:#000;font-weight:900"><div style="width:42px;height:42px;margin:0 auto"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M18 16 C39 18 57 35 58 50 C59 68 45 84 23 86 C15 87 9 84 8 80 C20 73 27 64 27 51 L27 25 C27 19 23 16 18 16Z" fill="#FFC20E"/><path d="M82 16 C62 17 46 31 44 45 C42 58 50 70 62 76 C67 79 74 82 82 84 C74 76 70 67 70 52 C70 36 75 25 88 20 C91 18 88 16 82 16Z" fill="#ED1C24"/></svg></div><div style="font-size:12px;margin-top:4px">JazzCash</div></div>
+<div class="mc payBtn" onclick="selWdMethod(this,'Easypaisa')" style="flex:1;background:#fff;border:2px solid #ddd;border-radius:12px;padding:10px 4px;text-align:center;cursor:pointer;color:#000;font-weight:900"><div style="width:42px;height:42px;margin:0 auto"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M12 32 C13 15 30 6 50 7 C70 8 88 17 88 32 C88 47 71 56 50 56 C29 55 11 47 12 32Z M31 31 C31 24 39 20 50 20 C61 20 69 24 69 31 C69 37 61 41 50 41 C39 41 31 37 31 31Z" fill="#292637" fill-rule="evenodd"/><path d="M13 38 C18 54 32 64 50 65 C64 66 77 60 84 50 L94 57 C85 76 69 87 50 87 C28 87 12 70 9 49 C9 45 10 41 13 38Z" fill="#20BD5B"/></svg></div><div style="font-size:12px;margin-top:4px">Easypaisa</div></div>
+<div class="mc payBtn" onclick="selWdMethod(this,'Bank')" style="flex:1;background:#fff;border:2px solid #ddd;border-radius:12px;padding:10px 4px;text-align:center;cursor:pointer;color:#000;font-weight:900"><div style="font-size:32px;line-height:42px">🏦</div><div style="font-size:12px;margin-top:4px">Bank</div></div>
+</div>
+<div id="wdMethodName" style="display:none">JazzCash</div>
+<div id="bankBox" style="display:none">
+<select id="wdBank" style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#fff;padding:13px;border-radius:10px;font-size:15px;margin-top:14px"><option>HBL - Habib Bank</option><option>UBL - United Bank</option><option>Meezan Bank</option><option>MCB Bank</option><option>Allied Bank (ABL)</option><option>National Bank (NBP)</option><option>Bank Alfalah</option><option>Faysal Bank</option><option>JS Bank</option><option>Askari Bank</option><option>Bank Al Habib</option><option>Soneri Bank</option></select>
+</div>
+<input id="wdAmt" type="number" placeholder="Amount" style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#fff;padding:13px;border-radius:10px;font-size:16px;font-weight:800;text-align:center;margin-top:14px">
+<input id="wdAcc" placeholder="Number / Account" style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#fff;padding:13px;border-radius:10px;margin-top:12px">
+<button onclick="doWithdraw(this)" style="width:100%;background:#2ecc71;border:none;color:#fff;padding:14px;border-radius:10px;font-weight:900;margin-top:14px">Withdraw Request</button>
+<div id="pinPop" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;place-items:center"><div style="background:#05051a;border:1px solid #00e5ff;border-radius:14px;padding:20px;width:85%;max-width:320px;text-align:center"><b style="font-size:16px;color:#fff">Enter Withdraw PIN</b><input id="wdPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#fff;padding:13px;border-radius:10px;font-size:20px;font-weight:800;text-align:center;letter-spacing:10px;margin-top:14px"><button onclick="confirmWdPin(this)" style="width:100%;background:#2ecc71;border:none;color:#fff;padding:13px;border-radius:10px;font-weight:900;margin-top:12px">Confirm</button><button onclick="document.getElementById('pinPop').style.display='none'" style="width:100%;background:transparent;border:1px solid #555;color:#8a9ab8;padding:11px;border-radius:10px;margin-top:8px">Cancel</button></div></div>
+</div>`;
+}
+if(name==='Manage withdrawal'){
+html=`<div style="text-align:left">
+<div style="display:flex;gap:8px">
+<button onclick="showWdTab('pending')" id="tabPend" style="flex:1;background:#05051a;border:1px solid #333;color:#fff;padding:12px;border-radius:10px;font-weight:800">Pending</button>
+<button onclick="showWdTab('approved')" id="tabConf" style="flex:1;background:#05051a;border:1px solid #333;color:#fff;padding:12px;border-radius:10px;font-weight:800">Approved</button>
+<button onclick="showWdTab('rejected')" id="tabRej" style="flex:1;background:#05051a;border:1px solid #333;color:#fff;padding:12px;border-radius:10px;font-weight:800">Rejected</button>
+</div><div id="wdList" style="margin-top:12px">Loading...</div></div>`;
+setTimeout(()=>showWdTab('pending'),50);
+}
+if(name==='VIP'){
+let dep=parseInt(localStorage.getItem('s999_total_dep')||0);
+let bit=parseInt(localStorage.getItem('s999_total_bit')||0);
+let vips=[
+{lv:1,dep:1000,bit:100,d:3,w:6,m:15},
+{lv:2,dep:5000,bit:500,d:4,w:8,m:17},
+{lv:3,dep:10000,bit:1000,d:5,w:12,m:20},
+{lv:4,dep:30000,bit:3000,d:8,w:15,m:30},
+{lv:5,dep:50000,bit:5000,d:12,w:20,m:50},
+{lv:6,dep:100000,bit:10000,d:20,w:50,m:150},
+{lv:7,dep:300000,bit:30000,d:50,w:300,m:700},
+{lv:8,dep:1000000,bit:100000,d:500,w:1500,m:5000},
+{lv:9,dep:3000000,bit:300000,d:1500,w:3000,m:30000},
+{lv:10,dep:5000000,bit:500000,d:2000,w:5000,m:50000},
+{lv:11,dep:10000000,bit:1000000,d:6000,w:10000,m:90000},
+];
+html=`<div style="text-align:left">
+<div style="display:flex;gap:8px"><div style="flex:1;background:#05051a;border:1px solid #333;border-radius:10px;padding:12px;text-align:center"><div style="font-size:12px;color:#8a9ab8">Total Deposit</div><b style="color:#ffd700">Rs ${dep.toLocaleString()}</b></div><div style="flex:1;background:#05051a;border:1px solid #333;border-radius:10px;padding:12px;text-align:center"><div style="font-size:12px;color:#8a9ab8">Total Bit</div><b style="color:#00e5ff">${bit.toLocaleString()}</b></div></div>
+${vips.map(v=>{
+let ok=dep>=v.dep&&bit>=v.bit;
+let claimed=localStorage.getItem('s999_vip'+v.lv)==='1';
+return `<div style="background:#05051a;border:1px solid ${ok?'#ffd700':'#333'};border-radius:12px;padding:14px;margin-top:10px">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px;color:#ffd700">👑 VIP ${v.lv}</b><span style="font-size:12px;padding:4px 10px;border-radius:20px;background:${ok?'#2ecc71':'#333'};color:#fff;font-weight:800">${claimed?'CLAIMED':ok?'UNLOCKED':'LOCKED'}</span></div>
+<div style="display:flex;gap:8px;margin-top:10px;text-align:center"><div style="flex:1;background:#01010f;border-radius:8px;padding:8px"><div style="font-size:11px;color:#8a9ab8">Daily</div><b>${v.d} PKR</b></div><div style="flex:1;background:#01010f;border-radius:8px;padding:8px"><div style="font-size:11px;color:#8a9ab8">Weekly</div><b>${v.w} PKR</b></div><div style="flex:1;background:#01010f;border-radius:8px;padding:8px"><div style="font-size:11px;color:#8a9ab8">Monthly</div><b>${v.m} PKR</b></div></div>
+<div style="font-size:12px;color:#8a9ab8;margin-top:10px">Need: Deposit Rs ${v.dep.toLocaleString()} + Bit ${v.bit.toLocaleString()}</div>
+<button onclick="openPromo()" style="width:100%;background:${ok?'#ffd700':'#222'};color:${ok?'#000':'#888'};border:none;padding:12px;border-radius:10px;font-weight:900;margin-top:10px">${ok?'Claim in Promo ›':'Locked 🔒'}</button>
+</div>`}).join('')}
+</div>`;
+}
+if(name==='Find us'){
+html=`<div style="text-align:left"><b style="font-size:17px">Find Us</b><div style="color:#8a9ab8;font-size:13px;margin-top:8px;line-height:1.7">WhatsApp Channel se join karo<br>Telegram: @s999sm<br>Email: support@s999.cc<br>Timing: 24/7</div><button onclick="openSupport()" style="width:100%;background:#00e5ff;border:none;padding:12px;border-radius:10px;font-weight:900;margin-top:14px">Support Kholo</button><div style="background:#05051a;border:1px solid #ff3b3b;border-radius:10px;padding:12px;margin-top:12px;font-size:12px;color:#ff8a8a">⚠️ Prevent it from opening - Fake links se bachein, sirf official link use karein</div></div>`;
+}
+if(name==='Language'){
+html=`<div style="text-align:left"><div onclick="alert('English Select Ho Gayi')" style="background:#01010f;border:1px solid #00e5ff;border-radius:10px;padding:14px;display:flex;justify-content:space-between">English <b style="color:#00e5ff">✓</b></div><div onclick="alert('Urdu Select Ho Gayi')" style="background:#01010f;border:1px solid #333;border-radius:10px;padding:14px;display:flex;justify-content:space-between;margin-top:8px">Urdu <span>›</span></div><div onclick="alert('Hindi Select Ho Gayi')" style="background:#01010f;border:1px solid #333;border-radius:10px;padding:14px;display:flex;justify-content:space-between;margin-top:8px">Hindi <span>›</span></div></div>`;
+}
+if(name==='Login device'){
+html=`<div style="text-align:left"><div style="background:#01010f;border:1px solid #00e5ff;border-radius:10px;padding:14px"><b>📱 Current Device</b><div style="color:#8a9ab8;font-size:13px;margin-top:6px;line-height:1.6">Android - Peshawar<br>Last Login: Abhi</div><div style="color:#2ecc71;font-size:12px;margin-top:6px">● Active</div></div><button onclick="alert('Sab Devices Se Logout Ho Gaya')" style="width:100%;background:#ff3b3b;border:none;color:#fff;padding:12px;border-radius:10px;font-weight:900;margin-top:12px">Sab Devices Logout</button></div>`;
+}
+if(name==='My Records'){
+html=`<div style="text-align:left">
+<div style="display:flex;gap:8px">
+<button onclick="showRecordsTab('all')" id="recAll" style="flex:1;background:#fff;color:#000;padding:11px;border-radius:10px;font-weight:800;border:none">All</button>
+<button onclick="showRecordsTab('deposit')" id="recDep" style="flex:1;background:#05051a;color:#fff;padding:11px;border-radius:10px;font-weight:800;border:1px solid #333">Deposit</button>
+<button onclick="showRecordsTab('withdraw')" id="recWd" style="flex:1;background:#05051a;color:#fff;padding:11px;border-radius:10px;font-weight:800;border:1px solid #333">Withdraw</button>
+</div><div id="recordsBox" style="margin-top:12px">Loading...</div></div>`;
+setTimeout(()=>showRecordsTab('all'),50);
+}
+document.getElementById('subBody').innerHTML=html;
+window.scrollTo(0,0);
+}
+function selPay(btn,name){document.querySelectorAll('.payBtn').forEach(b=>{b.style.background='#fff';b.style.color='#000';b.style.border='2px solid #ddd';b.style.boxShadow='none'});btn.style.background='#fff';btn.style.color='#000';btn.style.border='2px solid #00e5ff';btn.style.boxShadow='0 0 12px rgba(0,229,255,.6)';if(document.getElementById('selPayName'))document.getElementById('selPayName').textContent=name||btn.textContent;}
+function selWdMethod(btn,name){
+document.querySelectorAll('#subBody .payBtn').forEach(b=>{b.style.border='2px solid #ddd';b.style.boxShadow='none'});
+btn.style.border='2px solid #00e5ff';btn.style.boxShadow='0 0 12px rgba(0,229,255,.6)';
+if(document.getElementById('wdMethodName'))document.getElementById('wdMethodName').textContent=name;
+let bb=document.getElementById('bankBox');if(bb)bb.style.display=name==='Bank'?'block':'none';
+}
+function setDep(v){document.getElementById('depAmt').value=v;}
+let DEPOSIT_PAGE_URL = "https://h49713899-ops.github.io/Payment/";
+
+function lockBtn(btn, txt){
+  if(btn.dataset.locked === '1') return false;
+  btn.dataset.locked = '1';
+  btn.dataset.oldText = btn.innerHTML;
+  btn.disabled = true;
+  btn.style.opacity = '0.6';
+  btn.innerHTML = txt;
+  return true;
+}
+function unlockBtn(btn){
+  setTimeout(()=>{
+    btn.dataset.locked = '0';
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    if(btn.dataset.oldText) btn.innerHTML = btn.dataset.oldText;
+  }, 3000);
+}
+
+// Chrome me kholne wala function - S999 ko nahi hilayega
+function openInChrome(url){
+  let isAndroid = /Android/i.test(navigator.userAgent);
+  if(isAndroid){
+    // https:// hata ke intent banao
+    let noProto = url.replace(/^https?:\/\//, '');
+    let intentUrl = 'intent://' + noProto + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+    // Hidden link se click karo - S999 wahi rahega, Chrome khulega
+    let a = document.createElement('a');
+    a.href = intentUrl;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{ try{a.remove();}catch(e){} }, 1000);
+    // Agar Chrome na khula to 1.5 sec baad normal tarike se kholo
+    setTimeout(()=>{ window.open(url, '_blank'); }, 1500);
+  } else {
+    window.open(url, '_blank');
+  }
+}
+
+async function doDeposit(btn){
+if(!lockBtn(btn,'⏳ Deposit Ho Raha...')) return;
+try{
+  let amtEl = document.getElementById('depAmt')
+    || document.getElementById('depAmount')
+    || document.getElementById('depositAmt')
+    || document.getElementById('customAmt')
+    || document.getElementById('amount')
+    || document.querySelector('input[type="number"]');
+  let v = parseInt(amtEl ? amtEl.value : 0) || 0;
+  let method = document.getElementById('selPayName') ? document.getElementById('selPayName').textContent : 'Easypaisa';
+  if(v < 100 || v > 50000){ alert('Amount 100 se 50000 tak likho'); unlockBtn(btn); return; }
+
+  let orderNo = 'S999' + Date.now();
+  let uid = S999_USER_ID || localStorage.getItem('s999_uid');
+  let url = DEPOSIT_PAGE_URL + "?amount=" + v + "&order=" + orderNo + "&method=" + encodeURIComponent(method) + "&user=" + uid;
+
+  // 1. Pehle Supabase me order banao - taake Chrome khulte hi order mil jaye
+  let { error } = await sb.from('deposits').insert({ user_id: uid, method: method, amount: v, order_no: orderNo, status: 'pending' });
+  if(error){ alert(error.message); unlockBtn(btn); return; }
+
+  // 2. Ab mobile ke Chrome me kholo - S999 Deposit page pe hi rahega
+  openInChrome(url);
+
+}catch(e){ alert(e.message); }
+unlockBtn(btn);
+}
+function lockBtn(btn, txt){
+  if(btn.dataset.locked === '1') return false;
+  btn.dataset.locked = '1';
+  btn.dataset.oldText = btn.innerHTML;
+  btn.disabled = true;
+  btn.style.opacity = '0.6';
+  btn.innerHTML = txt;
+  return true;
+}
+function unlockBtn(btn){
+  setTimeout(()=>{
+    btn.dataset.locked = '0';
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    if(btn.dataset.oldText) btn.innerHTML = btn.dataset.oldText;
+  }, 3000);
+}
+
+async function doWithdraw(btn){
+if(!lockBtn(btn,'⏳ Check Ho Raha...')) return;
+try{
+let v=parseInt(document.getElementById('wdAmt').value)||0;
+let acc=document.getElementById('wdAcc').value||'';
+if(v<100){alert('Min 100 Hai');unlockBtn(btn);return;}
+if(!acc||acc.length<10){alert('Number sahi likho');unlockBtn(btn);return;}
+// *** BALANCE - DATABASE SE, LOCAL SE NAHI ***
+let uid=localStorage.getItem('s999_uid');
+let {data:u}=await sb.from('users').select('balance,total_deposit,total_bit').eq('id',uid).maybeSingle();
+let bal=u?.balance||0;
+if(v>bal){alert('Balance Kam Hai');unlockBtn(btn);return;}
+let needDep=u?.total_deposit||0;
+let didBit=u?.total_bit||0;
+if(didBit < needDep){
+  let baki=needDep-didBit;
+  showWagerCard(needDep, didBit, baki);
+  unlockBtn(btn);return;
+}
+document.getElementById('pinPop').style.display='grid';
+setTimeout(()=>document.getElementById('wdPin').focus(),100);
+}catch(e){alert(e.message);} unlockBtn(btn);
+}
+
+async function confirmWdPin(btn){
+if(!lockBtn(btn,'⏳ Withdraw Ho Raha...')) return;
+try{
+let pin=document.getElementById('wdPin').value||'';
+if(!pin||pin.length!==4){alert('4 Digit PIN dalo');unlockBtn(btn);return;}
+let uidPin=localStorage.getItem('s999_uid');
+let {data:uPin}=await sb.from('users').select('pin').eq('id',uidPin).maybeSingle();
+if(!uPin || String(uPin.pin)!==String(pin)){alert('Withdraw PIN Ghalat Hai!');unlockBtn(btn);return;}
+// *** DOBARA CHECK - Taake koi bypass na kar sake ***
+let uid2=localStorage.getItem('s999_uid');
+let {data:u2}=await sb.from('users').select('total_deposit,total_bit').eq('id',uid2).maybeSingle();
+if((u2?.total_bit||0) < (u2?.total_deposit||0)){
+  document.getElementById('pinPop').style.display='none';
+  showWagerCard(u2.total_deposit||0, u2.total_bit||0, (u2.total_deposit||0)-(u2.total_bit||0));
+  unlockBtn(btn);return;
+}
+let v=parseInt(document.getElementById('wdAmt').value)||0;
+let acc=document.getElementById('wdAcc').value||'';
+let methodRaw=(document.getElementById('wdMethodName')?document.getElementById('wdMethodName').textContent:'JazzCash')||'JazzCash';
+let isBank = methodRaw.toLowerCase().includes('bank');
+let method = isBank ? 'Bank' : (methodRaw.toLowerCase().includes('jazz') ? 'JazzCash' : 'Easypaisa');
+// JazzCash / Easypaisa pe Bank nahi jayega, Bank pe hi Bank jayega
+let bank = isBank ? (document.getElementById('wdBank')?document.getElementById('wdBank').value:'') : '';
+if(isBank && !bank){alert('Bank Select Karo');unlockBtn(btn);return;}
+if(v<100){alert('Min 100 Hai');unlockBtn(btn);return;}
+if(!acc||acc.length<10){document.getElementById('pinPop').style.display='none';alert('Number sahi likho');unlockBtn(btn);return;}
+let {data:uBal}=await sb.from('users').select('balance').eq('id',uid2).maybeSingle();
+if(v>(uBal?.balance||0)){document.getElementById('pinPop').style.display='none';alert('Balance Kam Hai');unlockBtn(btn);return;}
+
+// 1. PIN SAHI HOTE HI - PEHLE PAISA KATO
+let oldBal = uBal?.balance || 0;
+let newBal = oldBal - v;
+let {error:cutErr} = await sb.from('users').update({balance:newBal}).eq('id',uid2);
+if(cutErr){alert('Balance Katne Me Masla: '+cutErr.message);unlockBtn(btn);return;}
+localStorage.setItem('s999_bal', newBal);
+document.getElementById('pinPop').style.display='none';
+document.getElementById('wdPin').value = '';
+await syncBalance();
+
+// 2. PAISA KATNE KE BAAD - PHIR ADMIN KO REQUEST BHEJO
+let {error:wdErr} = await sb.from('withdraws').insert({user_id:S999_USER_ID||localStorage.getItem('s999_uid'), method:method, amount:v, bank_name:bank, account_number:acc, status:'pending'});
+if(wdErr){
+  // Agar request fail ho gayi to paisa wapas kar do
+  await sb.from('users').update({balance:oldBal}).eq('id',uid2);
+  localStorage.setItem('s999_bal', oldBal);
+  await syncBalance();
+  alert('Withdraw Fail: '+wdErr.message);
+  unlockBtn(btn);return;
+}
+
+openSub('Manage withdrawal');
+}catch(e){alert(e.message);} unlockBtn(btn);
+}
+async function showWdTab(tab){
+let box=document.getElementById('wdList');if(!box)return;
+box.innerHTML='<div style="text-align:center;color:#8a9ab8;padding:20px">Loading...</div>';
+['tabPend','tabConf','tabRej'].forEach(id=>{let b=document.getElementById(id);if(b){b.style.background='#05051a';b.style.color='#fff';}});
+let activeId=tab==='pending'?'tabPend':tab==='approved'?'tabConf':'tabRej';
+let ab=document.getElementById(activeId);if(ab){ab.style.background='#fff';ab.style.color='#000';}
+let uid=localStorage.getItem('s999_uid');if(!uid){box.innerHTML='Login karo';return;}
+let {data:list}=await sb.from('withdraws').select('*').eq('user_id',uid).eq('status',tab).order('created_at',{ascending:false}).limit(20);
+if(!list||!list.length){box.innerHTML=`<div style="text-align:center;color:#8a9ab8;font-size:13px;padding:20px 0">No ${tab} record</div>`;return;}
+box.innerHTML=list.map(r=>`<div style="background:#05051a;border:1px solid #333;border-radius:10px;padding:14px;margin-bottom:8px;font-size:14px;text-align:left"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">Rs ${r.amount}</b><span style="color:${r.status==='pending'?'#ffa500':r.status==='approved'?'#2ecc71':'#ff3b3b'};font-weight:800;font-size:12px">${r.status.toUpperCase()}</span></div><div style="color:#8a9ab8;margin-top:6px">${r.method} - ${r.account_number||''} ${r.bank_name||''}</div><div style="font-size:11px;color:#8a9ab8;margin-top:4px">${new Date(r.created_at).toLocaleString()}</div></div>`).join('');
+}
+// VIP - DATABASE SE
+async function claimVip(lvl,btn){
+if(btn && !lockBtn(btn,'⏳ VIP Mil Raha...')) return;
+try{
+let uid=localStorage.getItem('s999_uid'); if(!uid){alert('Pehle Login karo');unlockBtn(btn);return;}
+let {data:u}=await sb.from('users').select('*').eq('id',uid).single();
+let {data:v}=await sb.from('vip_levels').select('*').eq('level',lvl).single();
+if(!v){alert('Level nahi mila');unlockBtn(btn);return;}
+if(u.total_deposit < v.need_deposit || u.total_bit < v.need_bit){alert('VIP '+lvl+' ke liye Deposit '+v.need_deposit+' aur Bet '+v.need_bit+' chahiye');unlockBtn(btn);return;}
+await sb.from('users').update({vip:lvl}).eq('id',uid);
+await syncBalance(); alert('VIP '+lvl+' Mil Gaya!');
+}catch(e){alert(e.message);} unlockBtn(btn);
+}
+function vipPromoHtml(){
+let my=getMyVip();
+if(my.lv===0){
+return `<div style="background:#05051a;border:1px solid #333;border-radius:12px;padding:14px;margin-bottom:10px"><div style="display:flex;justify-content:space-between"><b>👑 VIP Reward</b><b style="color:#888">LOCKED 🔒</b></div><div style="font-size:13px;color:#8a9ab8;margin-top:6px">Pehle Deposit + Bit mukammal karo, phir Daily / Weekly / Monthly Claim khulega.</div></div>`;
+}
+return `<div style="background:#05051a;border:1px solid #ffd700;border-radius:12px;padding:14px;margin-bottom:10px"><div style="display:flex;justify-content:space-between"><b>👑 VIP ${my.lv} Reward</b><b style="color:#2ecc71">UNLOCKED ✅</b></div>
+<div style="display:flex;gap:8px;margin-top:12px">
+<button onclick="claimVipReward('daily',this)" style="flex:1;background:#ffd700;border:none;padding:12px 4px;border-radius:10px;font-weight:900">Daily<br>Rs ${my.r.d}</button>
+<button onclick="claimVipReward('weekly',this)" style="flex:1;background:#00e5ff;border:none;padding:12px 4px;border-radius:10px;font-weight:900">Weekly<br>Rs ${my.r.w}</button>
+<button onclick="claimVipReward('monthly',this)" style="flex:1;background:#2ecc71;border:none;color:#fff;padding:12px 4px;border-radius:10px;font-weight:900">Monthly<br>Rs ${my.r.m}</button>
+</div>
+<div style="font-size:12px;color:#8a9ab8;margin-top:8px">Daily = 24 ghante baad, Weekly = 7 din baad, Monthly = 30 din baad dobara milega</div>
+</div>`;
+}
+function adminApprove(id){alert('Admin hi Approve karega - Tum yahan se Approve nahi kar sakte');}
+function saveAcc(){let n=document.getElementById('accName').value;let num=document.getElementById('accNum').value;if(!n||!num){alert('Name aur Number dono likho');return;}localStorage.setItem('s999_acc',n+' - '+num);document.getElementById('savedAcc').textContent='✅ Saved: '+n+' - '+num;alert('Account Save ho gaya! Ab Withdraw isi par aayega');}
+function openInvite(){showPage('invitePage');}
+function copyInvite(t){navigator.clipboard.writeText(t);alert('Copy ho gaya: '+t);}
+function openPromo(){
+showPage('promoPage');
+let old=document.getElementById('vipPromoBox');
+if(old)old.remove();
+let box=document.createElement('div');
+box.id='vipPromoBox';
+box.innerHTML=vipPromoHtml();
+let promo=document.getElementById('promoPage');
+let firstCard=promo.querySelector('div[style*="margin:14px 0"]');
+if(firstCard)firstCard.after(box);
+if(localStorage.getItem('s999_promo_invite')==='1'){let e=document.getElementById('promoBoxInvite');if(e)e.style.display='none';}
+if(localStorage.getItem('s999_promo_firstdep')==='1'){let e=document.getElementById('promoBoxFirst');if(e)e.style.display='none';}
+setTimeout(promoLockCheck,50);
+}
+function openSupport(){showPage('supportPage');}
+
+function updateMenuVip(){
+let dep=parseInt(localStorage.getItem('s999_total_dep')||0);
+let bit=parseInt(localStorage.getItem('s999_total_bit')||0);
+let lv=0;
+let need=[[1000,100],[5000,500],[10000,1000],[30000,3000],[50000,5000],[100000,10000],[300000,30000],[1000000,100000],[3000000,300000],[5000000,500000],[10000000,1000000]];
+need.forEach((n,i)=>{if(dep>=n[0]&&bit>=n[1])lv=i+1});
+let el=document.getElementById('menuVipLv');if(el)el.textContent='VIP '+lv;
+}
+function getPromoUnlock(){
+let t=parseInt(localStorage.getItem('s999_promo_unlock')||0);
+if(!t){t=Date.now()+24*60*60*1000;localStorage.setItem('s999_promo_unlock',t);}
+return t;
+}
+function promoLockCheck(){
+let unlock=getPromoUnlock();
+let left=unlock-Date.now();
+let locked=left>0;
+let h=Math.floor(left/(60*60*1000));
+let m=Math.floor((left%(60*60*1000))/(60*1000));
+let txt=locked?('🔒 Locked - Unlock in '+h+'h '+m+'m'):'✅ Unlocked - Claim Karo';
+['promoInviteTimer','promoFirstTimer'].forEach(id=>{let e=document.getElementById(id);if(e)e.textContent=txt;});
+['btnInvite','btnFirst'].forEach(id=>{let b=document.getElementById(id);if(b){b.disabled=locked;b.style.opacity=locked?'0.5':'1';b.textContent=locked?'🔒 Locked':'Claim';}});
+if(locked){
+let b1=document.getElementById('btnInvite');if(b1)b1.textContent='🔒 Locked - Claim Rs 600';
+let b2=document.getElementById('btnFirst');if(b2)b2.textContent='🔒 Locked - Claim 5%';
+}
+return locked;
+}
+function showClaimCard(amt,msg){
+let old=document.getElementById('claimCard');if(old)old.remove();
+let d=document.createElement('div');d.id='claimCard';
+d.innerHTML=`<div style="position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:grid;place-items:center" onclick="this.remove()"><div style="background:#05051a;border:2px solid #ffd700;border-radius:16px;padding:24px 20px;width:85%;max-width:320px;text-align:center" onclick="event.stopPropagation()"><div style="font-size:48px">🎁</div><b style="font-size:20px;color:#ffd700">Claim Successful!</b><div style="font-size:28px;font-weight:900;color:#fff;margin-top:10px">+ Rs ${amt}</div><div style="font-size:13px;color:#8a9ab8;margin-top:6px">${msg}</div><button onclick="document.getElementById('claimCard').remove()" style="width:100%;background:#ffd700;border:none;padding:12px;border-radius:10px;font-weight:900;margin-top:16px">OK</button></div></div>`;
+document.body.appendChild(d);
+}
+function claimPromoBonus(type,amt){
+if(promoLockCheck()){alert('Abhi Locked Hai - 24 Ghante Baad Unlock Hoga');return;}
+let key='s999_promo_'+type;
+if(localStorage.getItem(key)==='1'){alert('Already Claimed');return;}
+if(type==='firstdep'){
+let dep=parseInt(localStorage.getItem('s999_total_dep')||0);
+if(dep<100){alert('Pehle Deposit karo, phir 5% Claim hoga');return;}
+amt=Math.floor(dep*5/100);
+}
+let bal=parseInt(localStorage.getItem('s999_bal')||0);bal+=amt;localStorage.setItem('s999_bal',bal);
+localStorage.setItem(key,'1');
+let h=document.getElementById('homeBalance');if(h)h.textContent='Rs '+bal;
+let box=document.getElementById(type==='invite'?'promoBoxInvite':'promoBoxFirst');
+if(box)box.style.display='none';
+showClaimCard(amt,type==='invite'?'Invite Bonus Balance me add ho gaya':'First Deposit Bonus Balance me add ho gaya');
+}
+let chatImgData='';
+function openChat(){showPage('chatPage');showComplaintTab('pending');}
+function previewChatImg(inp){
+let f=inp.files[0];if(!f)return;
+let r=new FileReader();r.onload=e=>{chatImgData=e.target.result;let p=document.getElementById('chatImgPrev');p.src=chatImgData;p.style.display='block';};r.readAsDataURL(f);
+}
+async function sendComplaint(btn){
+if(!lockBtn(btn,'⏳ Send Ho Raha...')) return;
+try{
+let msg=document.getElementById('chatMsg').value.trim();
+if(!msg){alert('Shikayat likho');unlockBtn(btn);return;}
+let imgUrl='';
+let file=document.getElementById('chatImg').files[0];
+if(file){
+  let fname='c_'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9.]/g,'');
+  let {error:upErr}=await sb.storage.from('complaints').upload(fname,file);
+  if(!upErr){
+    let {data:pub}=sb.storage.from('complaints').getPublicUrl(fname);
+    imgUrl=pub.publicUrl;
+  }else{
+    imgUrl=chatImgData||'';
+  }
+}
+await sb.from('support_tickets').insert({user_id:S999_USER_ID||localStorage.getItem('s999_uid'), msg:msg, img_url:imgUrl, status:'pending'});
+document.getElementById('chatMsg').value='';
+// *** PHOTO CLEAR FIX ***
+chatImgData='';
+document.getElementById('chatImg').value='';
+let prev=document.getElementById('chatImgPrev'); if(prev){prev.src=''; prev.style.display='none';}
+alert('Shikayat Send ho gayi - Admin ko dikh jayegi ✅');
+showComplaintTab('pending');
+}catch(e){alert(e.message);} unlockBtn(btn);
+}
+// COMPLAINT LIST - CS WALA FIX
+async function showComplaintTab(tab){
+tab = tab || 'pending';
+// Button ka color
+let bp=document.getElementById('tabCompPend'); let bs=document.getElementById('tabCompSol');
+if(bp){bp.style.background=tab==='pending'?'#fff':'#05051a'; bp.style.color=tab==='pending'?'#000':'#fff';}
+if(bs){bs.style.background=tab==='solved'?'#fff':'#05051a'; bs.style.color=tab==='solved'?'#000':'#fff';}
+
+let uid=localStorage.getItem('s999_uid');
+let {data}=await sb.from('support_tickets').select('*').eq('user_id',uid).eq('status',tab).order('created_at',{ascending:false}).limit(20);
+let box=document.getElementById('complaintList'); if(!box) return;
+if(!data||!data.length){box.innerHTML='<div style="text-align:center;color:#aaa;padding:10px">Koi '+tab+' Shikayat Nahi</div>';return;}
+box.innerHTML=data.map(c=>`
+<div style="background:#05051a;border:1px solid ${tab==='solved'?'#2ecc71':'#00e5ff'};padding:12px;border-radius:12px;margin-bottom:10px;text-align:left">
+  <div style="font-size:11px;color:#8a9ab8">Tumhara Sawal:</div>
+  <b style="font-size:15px;color:#fff">${c.msg}</b>
+  ${c.img_url?`<img src="${c.img_url}" style="width:100%;border-radius:10px;margin-top:8px;max-height:220px;object-fit:cover">`:''}
+  ${c.admin_reply?`
+  <div style="margin-top:10px;background:#01010f;border-left:3px solid #2ecc71;border-radius:8px;padding:10px">
+    <div style="font-size:11px;color:#2ecc71;font-weight:900">💬 CS ka Jawab:</div>
+    <div style="font-size:14px;color:#fff;margin-top:4px">CS: ${c.admin_reply}</div>
+  </div>`:''}
+  ${!c.admin_reply?`<div style="font-size:12px;color:#ffa500;margin-top:8px">⏳ CS ke jawab ka wait karo...</div>`:''}
+  <div style="font-size:11px;color:#8a9ab8;margin-top:8px;text-align:right">${tab==='solved'?'✅ Solved':'⏳ Pending'}</div>
+</div>`).join('');
+}
+function adminReplyComplaint(id){
+let rep=document.getElementById('reply_'+id).value.trim();
+if(!rep){alert('Reply likho');return;}
+let list=JSON.parse(localStorage.getItem('s999_complaints')||'[]');
+let c=list.find(x=>x.id===id);if(c){c.reply=rep;c.status='solved';localStorage.setItem('s999_complaints',JSON.stringify(list));}
+alert('Reply ho gaya - Solved me chala gaya ✅');
+showComplaintTab('solved');
+}
+function openMyRecords(){openSub('My Records');showRecordsTab('all');}
+// RECORDS - DATABASE SE - SIRF 3 DIN
+async function showRecordsTab(type){
+let box=document.getElementById('recordsBox'); if(!box) return;
+box.innerHTML='<div style="text-align:center;padding:20px;color:#aaa">Loading...</div>';
+['recAll','recDep','recWd'].forEach(id=>{let b=document.getElementById(id);if(b){b.style.background='#05051a';b.style.color='#fff';}});
+let aid=type==='all'?'recAll':type==='deposit'?'recDep':'recWd';
+let ab=document.getElementById(aid);if(ab){ab.style.background='#fff';ab.style.color='#000';}
+let uid=localStorage.getItem('s999_uid');if(!uid){box.innerHTML='Login karo';return;}
+let threeDaysAgo = new Date(Date.now()-3*24*60*60*1000).toISOString();
+let all=[];
+if(type==='all'||type==='deposit'){
+let {data:d1}=await sb.from('deposits').select('*').eq('user_id',uid).gte('created_at',threeDaysAgo).order('created_at',{ascending:false});
+(d1||[]).forEach(r=>all.push({kind:'Deposit',amount:r.amount,method:r.method,status:r.status,created_at:r.created_at}));
+}
+if(type==='all'||type==='withdraw'){
+let {data:d2}=await sb.from('withdraws').select('*').eq('user_id',uid).gte('created_at',threeDaysAgo).order('created_at',{ascending:false});
+(d2||[]).forEach(r=>all.push({kind:'Withdraw',amount:r.amount,method:r.method,status:r.status,created_at:r.created_at}));
+}
+all.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+if(!all.length){box.innerHTML='<div style="text-align:center;padding:20px;color:#aaa">Koi Record Nahi - Sirf 3 Din Ka Record Rehta Hai</div>';return;}
+box.innerHTML=all.map(r=>`<div style="background:#05051a;border:1px solid #00e5ff;padding:12px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;text-align:left"><span><b>${r.kind} Rs ${r.amount}</b><br><small style="color:#8a9ab8">${r.method||''}</small></span><span style="text-align:right"><b style="color:${r.status==='approved'?'#00ff66':r.status==='rejected'?'#ff3b3b':'#ffd700'}">${r.status||''}</b><br><small style="color:#8a9ab8">${new Date(r.created_at).toLocaleDateString()}</small></span></div>`).join('');
+}
+function openProfileInfo(){
+openSub('Profile');
+let uid=localStorage.getItem('s999_uid')||'';
+if(!uid){uid='92'+Math.floor(100000000+Math.random()*899999999);localStorage.setItem('s999_uid',uid);}
+let name=localStorage.getItem('s999_name')||localStorage.getItem('s999_regName')||'S999 User';
+let email=localStorage.getItem('s999_email')||localStorage.getItem('s999_regEmail')||'';
+let mobile=localStorage.getItem('s999_mobile')||localStorage.getItem('s999_phone')||localStorage.getItem('s999_regMobile')||localStorage.getItem('s999_regPhone')||'';
+let box=document.getElementById('subBody');
+let field=(label,val)=>`<div style="font-size:12px;color:#8a9ab8;margin-top:14px">${label}</div><div style="background:#01010f;border:1px solid #333;color:#fff;padding:13px;border-radius:10px;margin-top:6px;font-size:15px">${val||'--'}</div>`;
+box.innerHTML=`<div style="text-align:left">
+<div style="text-align:center"><div style="width:70px;height:70px;background:#e8e8e8;border:2px solid #00e5ff;border-radius:50%;display:grid;place-items:center;font-size:34px;margin:0 auto">👤</div></div>
+${field('User ID',uid)}
+${field('Name',name)}
+${field('Gmail',email)}
+${field('Mobile Number',mobile)}
+<div style="text-align:center;font-size:12px;color:#ffa500;margin-top:16px">🔒 Ye change nahi hoga - Register wali detail hai</div>
+</div>`;
+}
+function openSecurityCenter(){
+openSub('Security Center');
+let box=document.getElementById('subBody');
+box.innerHTML=`<div style="text-align:left">
+<div style="text-align:center"><div style="font-size:42px">🔐</div><b style="font-size:16px">Withdraw PIN Change</b><div style="font-size:12px;color:#8a9ab8;margin-top:4px">Withdraw ke waqt yehi PIN lagega</div></div>
+<div style="font-size:12px;color:#8a9ab8;margin-top:18px">Naya PIN</div>
+<input id="newPin" type="password" inputmode="numeric" maxlength="4" placeholder="Naya 4 Digit PIN" style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#fff;padding:13px;border-radius:10px;margin-top:6px;font-size:16px;outline:none;text-align:center;letter-spacing:4px">
+<div style="font-size:12px;color:#8a9ab8;margin-top:14px">Naya PIN Dobara Likho</div>
+<input id="confirmPin" type="password" inputmode="numeric" maxlength="4" placeholder="Naya PIN Dobara" style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#fff;padding:13px;border-radius:10px;margin-top:6px;font-size:16px;outline:none;text-align:center;letter-spacing:4px">
+<button onclick="changePin(this)" style="width:100%;background:linear-gradient(180deg,#00e5ff,#0077ff);border:none;color:#fff;padding:14px;border-radius:10px;font-weight:900;margin-top:18px">PIN Change Karo</button>
+<div onclick="openForgotPin()" style="text-align:center;color:#00e5ff;font-weight:800;font-size:14px;margin-top:14px;cursor:pointer">Forgot PIN? 🤔</div>
+<div style="text-align:center;font-size:12px;color:#8a9ab8;margin-top:10px">PIN kisi ko mat batao 🔒</div>
+</div>`;
+}
+// PIN - DATABASE ME CHANGE
+async function changePin(btn){
+if(btn && !lockBtn(btn,'⏳ PIN Change Ho Raha...')) return;
+try{
+let uid=localStorage.getItem('s999_uid');
+let newP=document.getElementById('newPin')?.value||'';
+let confP=document.getElementById('confirmPin')?.value||'';
+if(!newP||newP.length!==4){alert('Naya PIN 4 ka likho');unlockBtn(btn);return;}
+if(newP!==confP){alert('Dono PIN Same Nahi Hain');unlockBtn(btn);return;}
+await sb.from('users').update({pin:newP}).eq('id',uid);
+alert('PIN Change Ho Gaya! ✅');
+}catch(e){alert(e.message);} unlockBtn(btn);
+}
+function openForgotPin(){
+openSub('Security Center');
+let box=document.getElementById('subBody');
+box.innerHTML=`<div style="text-align:left">
+<div style="text-align:center"><div style="font-size:42px">📧</div><b style="font-size:16px">Forgot PIN</b><div style="font-size:12px;color:#8a9ab8;margin-top:4px">Register wali Gmail likho - Code app me hi aayega</div></div>
+<div style="font-size:12px;color:#8a9ab8;margin-top:18px">Gmail</div>
+<input id="forgotEmail" type="email" placeholder="example@gmail.com" style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#fff;padding:13px;border-radius:10px;margin-top:6px;font-size:15px;outline:none">
+<button onclick="sendForgotCode(this)" style="width:100%;background:linear-gradient(180deg,#00e5ff,#0077ff);border:none;color:#fff;padding:14px;border-radius:10px;font-weight:900;margin-top:14px">Code Bhejo</button>
+<div onclick="openSecurityCenter(this)" style="text-align:center;color:#8a9ab8;font-size:13px;margin-top:12px;cursor:pointer">‹ Wapas</div>
+
+</div>`;
+}
+function sendForgotCode(btn){
+if(!lockBtn(btn,'⏳ Code Bhej Rahe...')) return;
+let em=document.getElementById('forgotEmail').value.trim().toLowerCase();
+let saved=(localStorage.getItem('s999_email')||localStorage.getItem('s999_regEmail')||'').toLowerCase();
+if(!em||!em.includes('@')){alert('Sahi Gmail likho');unlockBtn(btn);return;}
+if(saved&&em!==saved){alert('Ye Gmail Register wali nahi hai');unlockBtn(btn);return;}
+let code=Math.floor(100000+Math.random()*899999);
+localStorage.setItem('s999_forgot_code',code);
+localStorage.setItem('s999_forgot_email',em);
+let box=document.getElementById('subBody');
+box.innerHTML=`<div style="text-align:left">
+<div style="text-align:center"><div style="font-size:42px">🔑</div><b style="font-size:16px">Code Verify Karo</b><div style="font-size:12px;color:#8a9ab8;margin-top:4px">Code tumhari Gmail pe bhej diya gaya hai</div></div>
+<div style="text-align:center;background:#01010f;border:1px dashed #ffd700;border-radius:10px;padding:14px;margin-top:14px"><div style="font-size:11px;color:#8a9ab8">Your OTP</div><b style="font-size:26px;color:#ffd700;letter-spacing:6px">${code}</b></div>
+<div style="font-size:12px;color:#8a9ab8;margin-top:14px">Code Likho</div>
+<input id="forgotCode" type="text" inputmode="numeric" maxlength="6" placeholder="6 Digit Code" style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#fff;padding:13px;border-radius:10px;margin-top:6px;font-size:16px;outline:none;text-align:center;letter-spacing:4px">
+<button onclick="verifyForgotCode(this)" style="width:100%;background:linear-gradient(180deg,#00e5ff,#0077ff);border:none;color:#fff;padding:14px;border-radius:10px;font-weight:900;margin-top:14px">Verify Karo</button>
+</div>`;
+unlockBtn(btn);
+}
+function verifyForgotCode(btn){
+if(!lockBtn(btn,'⏳ Verify Ho Raha...')) return;
+let c=document.getElementById('forgotCode').value.trim();
+let saved=localStorage.getItem('s999_forgot_code')||'';
+if(c!==saved){alert('Code Ghalat Hai');unlockBtn(btn);return;}
+localStorage.removeItem('s999_forgot_code');
+let box=document.getElementById('subBody');
+box.innerHTML=`<div style="text-align:left">
+<div style="text-align:center"><div style="font-size:42px">🔐</div><b style="font-size:16px">Naya PIN Set Karo</b><div style="font-size:12px;color:#8a9ab8;margin-top:4px">Code sahi hai - Ab naya PIN banao</div></div>
+<div style="font-size:12px;color:#8a9ab8;margin-top:18px">Naya PIN</div>
+<input id="newPin" type="password" inputmode="numeric" maxlength="4" placeholder="Naya 4 Digit PIN" style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#fff;padding:13px;border-radius:10px;margin-top:6px;font-size:16px;outline:none;text-align:center;letter-spacing:4px">
+<div style="font-size:12px;color:#8a9ab8;margin-top:14px">Naya PIN Dobara Likho</div>
+<input id="confirmPin" type="password" inputmode="numeric" maxlength="4" placeholder="Naya PIN Dobara" style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#fff;padding:13px;border-radius:10px;margin-top:6px;font-size:16px;outline:none;text-align:center;letter-spacing:4px">
+<button onclick="changePin(this)" style="width:100%;background:#2ecc71;border:none;color:#fff;padding:14px;border-radius:10px;font-weight:900;margin-top:18px">PIN Save Karo</button>
+</div>`;
+unlockBtn(btn);
+}
+let dpCount=0;
+function dpUrl(n){
+let s=['https://i.pravatar.cc/150?img='+(n%70+1),'https://randomuser.me/api/portraits/men/'+(n%99)+'.jpg','https://randomuser.me/api/portraits/women/'+(n%99)+'.jpg','https://randomuser.me/api/portraits/lego/'+(n%9+1)+'.jpg','https://api.dicebear.com/7.x/adventurer/svg?seed='+n+'&backgroundColor=ffd700,00e5ff,ff3b3b'];
+return s[n%5];
+}
+function loadMoreDP(){
+let g=document.getElementById('dpGrid');if(!g)return;
+let h='';
+for(let i=0;i<30;i++){let n=dpCount++;let u=dpUrl(n);h+=`<img src="${u}" loading="lazy" onclick="selectDP('${u}',this)" style="width:100%;height:62px;object-fit:cover;border-radius:50%;border:2px solid #333;cursor:pointer;background:#222;display:block">`;}
+g.insertAdjacentHTML('beforeend',h);
+}
+function openDPPicker(){
+let g=document.getElementById('dpGrid');
+if(g.innerHTML===''){loadMoreDP();loadMoreDP();}
+document.getElementById('dpPicker').style.display='block';
+}
+function selectDP(url,el){
+localStorage.setItem('s999_dp',url);
+let img=document.getElementById('userDP');img.src=url;img.style.display='block';
+document.getElementById('defaultDP').style.display='none';
+document.querySelectorAll('#dpGrid img').forEach(d=>{d.style.border='2px solid #333';d.style.boxShadow='none';});
+el.style.border='3px solid #00e5ff';el.style.boxShadow='0 0 12px #00e5ff';
+document.getElementById('dpPicker').style.display='none';
+}
+let savedDP=localStorage.getItem('s999_dp');
+if(savedDP){setTimeout(()=>{let img=document.getElementById('userDP');if(img){img.src=savedDP;img.style.display='block';let d=document.getElementById('defaultDP');if(d)d.style.display='none';}},300);}
+function refreshBalance(){
+let btns=document.querySelectorAll('[onclick="refreshBalance()"]');
+btns.forEach(b=>b.classList.add('spin'));
+syncBalance();
+setTimeout(()=>{btns.forEach(b=>b.classList.remove('spin'))},900);
+}
+async function claimLuckyCode(btn){
+  if(!lockBtn(btn,'⏳ Check Ho Raha...')) return;
+  try{
+  let code=document.getElementById('luckyCodeInp').value.trim().toUpperCase();
+  if(!code){alert('Lucky Code Likho');unlockBtn(btn);return;}
+  let uid=localStorage.getItem('s999_uid') || S999_USER_ID;
+  if(!uid){alert('Pehle Login Karo');unlockBtn(btn);return;}
+  // 1. Code dhoondo - maybeSingle taake na milne par error na ruke
+  let {data:c, error:ce}=await sb.from('lucky_codes').select('*').eq('code',code).maybeSingle();
+  if(ce){alert('Code check nahi hua: '+ce.message);unlockBtn(btn);return;}
+  if(!c){alert('Ye Code Ghalat Hai - Admin se sahi Code lo');unlockBtn(btn);return;}
+  if(!c.is_active){alert('Ye Code Band Hai');unlockBtn(btn);return;}
+  // *** TIMEZONE FIX - Supabase ka Time UTC hai, Z lagana zaroori hai ***
+let expTime = c.expires_at;
+if(expTime && !expTime.includes('Z') && !expTime.includes('+')) expTime = expTime + 'Z';
+if(expTime && new Date(expTime) < new Date()){alert('Ye Code Expire Ho Gaya Hai - Naya Code banao');unlockBtn(btn);return;}
+  if((c.used_count||0) >= (c.max_uses||999999)){alert('Ye Code Khatam Ho Gaya Hai');unlockBtn(btn);return;}
+  // 2. Pehle to nahi liya? - maybeSingle FIX
+  let {data:old}=await sb.from('lucky_claims').select('id').eq('code_id',c.id).eq('user_id',uid).maybeSingle();
+  if(old){alert('Tum Ye Code Pehle Hi Use Kar Chuke Ho - 1 Code 1 User 1 Bar');unlockBtn(btn);return;}
+  // 3. Claim karo
+  let {error:e1}=await sb.from('lucky_claims').insert({code_id:c.id,user_id:uid,amount:c.amount});
+  if(e1){alert('Claim nahi hua: '+e1.message);unlockBtn(btn);return;}
+  await sb.from('lucky_codes').update({used_count:(c.used_count||0)+1}).eq('id',c.id);
+  // 4. Balance barhao
+  let {data:u}=await sb.from('users').select('balance').eq('id',uid).maybeSingle();
+  if(!u){alert('User nahi mila, dobara Login karo');unlockBtn(btn);return;}
+  await sb.from('users').update({balance:(u.balance||0)+c.amount}).eq('id',uid);
+  await syncBalance();
+  // 5. Card dikhao
+  showClaimCard(c.amount,'Congratulations 🎉');
+  document.getElementById('luckyCodeInp').value='';
+  }catch(e){alert(e.message);} unlockBtn(btn);
+}
+// Deposit Bonus Card - Sirf tab dikhega jab Deposit Approve hoga
+async function checkDepositBonus(){
+  let uid=localStorage.getItem('s999_uid');
+  let box=document.getElementById('depositBonusBox');
+  if(!uid||!box) return;
+  let {data}=await sb.from('deposit_bonuses').select('*').eq('user_id',uid).eq('claimed',false).order('created_at',{ascending:false}).limit(1).single();
+  if(!data){box.innerHTML='';return;}
+  let now=new Date();
+  let unlock=new Date(data.unlock_at);
+  let expire=new Date(data.expires_at);
+  if(now>expire){box.innerHTML='';return;}
+
+  if(now<unlock){
+    // Abhi 24 Ghante pure nahi hue - Timer dikhao
+    let left=unlock-now;
+    let h=Math.floor(left/(1000*60*60));
+    let m=Math.floor((left%(1000*60*60))/(1000*60));
+    box.innerHTML=`<div style="background:#05051a;border:1px solid #00e5ff;border-radius:12px;padding:14px;margin-bottom:10px"><div style="display:flex;justify-content:space-between"><b>🧡 Deposit Bonus +5%</b><b style="color:#ffd700">Rs ${data.bonus_amount}</b></div><div style="font-size:13px;color:#8a9ab8;margin-top:6px">Deposit Rs ${data.deposit_amount} ka 5% Bonus - 24 Ghante baad khulega</div><div style="font-size:13px;color:#ffd700;font-weight:800;margin-top:8px;text-align:center">🔒 Unlock in ${h}h ${m}m</div><button disabled style="width:100%;background:#222;color:#888;border:none;padding:11px;border-radius:10px;font-weight:900;margin-top:10px">🔒 Locked</button></div>`;
+  }else{
+    // 24 Ghante khatam - Ab Claim khula hai, 9 Din tak rahega
+    let left=expire-now;
+    let d=Math.floor(left/(1000*60*60*24));
+    let h=Math.floor((left%(1000*60*60*24))/(1000*60*60));
+    box.innerHTML=`<div style="background:#05051a;border:1px solid #ffd700;border-radius:12px;padding:14px;margin-bottom:10px"><div style="display:flex;justify-content:space-between"><b>🧡 Deposit Bonus +5%</b><b style="color:#ffd700">Rs ${data.bonus_amount}</b></div><div style="font-size:13px;color:#8a9ab8;margin-top:6px">Deposit Rs ${data.deposit_amount} ka Bonus taiyar hai!</div><div style="font-size:13px;color:#2ecc71;font-weight:800;margin-top:8px;text-align:center">✅ Unlocked - ${d} Din ${h} Ghante bache hain</div><button onclick="claimDepositBonus(${data.id},${data.bonus_amount},this)" style="width:100%;background:#ffd700;border:none;padding:12px;border-radius:10px;font-weight:900;margin-top:10px">Claim Rs ${data.bonus_amount} 🎁</button></div>`;
+  }
+}
+
+async function claimDepositBonus(id,amt,btn){
+  if(btn && !lockBtn(btn,'⏳ Claim Ho Raha...')) return;
+  try{
+  let uid=localStorage.getItem('s999_uid');
+  let {data:b}=await sb.from('deposit_bonuses').select('*').eq('id',id).single();
+  if(!b||b.claimed){alert('Already Claimed');unlockBtn(btn);return;}
+  if(new Date()<new Date(b.unlock_at)){alert('Abhi Locked Hai - 24 Ghante Baad');unlockBtn(btn);return;}
+  if(new Date()>new Date(b.expires_at)){alert('Expire Ho Gaya');unlockBtn(btn);return;}
+  await sb.from('deposit_bonuses').update({claimed:true}).eq('id',id);
+  let {data:u}=await sb.from('users').select('balance').eq('id',uid).single();
+  await sb.from('users').update({balance:(u.balance||0)+amt}).eq('id',uid);
+  await syncBalance();
+  showClaimCard(amt,'Bonus 🎉');
+  checkDepositBonus();
+  }catch(e){alert(e.message);} unlockBtn(btn);
+}
+function lockBtn(btn, txt){
+  if(!btn) return true;
+  if(btn.dataset.busy==='1') return false;
+  btn.dataset.busy='1'; btn.disabled=true;
+  btn._oldTxt=btn.innerHTML; btn.innerHTML=txt||'⏳ Wait...'; btn.style.opacity='0.6';
+  return true;
+}
+function unlockBtn(btn){
+  if(!btn) return;
+  btn.dataset.busy='0'; btn.disabled=false;
+  btn.innerHTML=btn._oldTxt||btn.innerHTML; btn.style.opacity='1';
+}
+function getMyVip(){
+  let dep=parseInt(localStorage.getItem('s999_total_dep')||0);
+  let bit=parseInt(localStorage.getItem('s999_total_bit')||0);
+  let levels=[{lv:1,dep:1000,bit:100,d:3,w:6,m:15},{lv:2,dep:5000,bit:500,d:4,w:8,m:17},{lv:3,dep:10000,bit:1000,d:5,w:12,m:20},{lv:4,dep:30000,bit:3000,d:8,w:15,m:30},{lv:5,dep:50000,bit:5000,d:12,w:20,m:50},{lv:6,dep:100000,bit:10000,d:20,w:50,m:150},{lv:7,dep:300000,bit:30000,d:50,w:300,m:700},{lv:8,dep:1000000,bit:100000,d:500,w:1500,m:5000},{lv:9,dep:3000000,bit:300000,d:1500,w:3000,m:30000},{lv:10,dep:5000000,bit:500000,d:2000,w:5000,m:50000},{lv:11,dep:10000000,bit:1000000,d:6000,w:10000,m:90000}];
+  let my={lv:0,r:{d:0,w:0,m:0}};
+  for(let v of levels){ if(dep>=v.dep && bit>=v.bit) my={lv:v.lv,r:{d:v.d,w:v.w,m:v.m}}; }
+  return my;
+}
+async function claimVipReward(type,btn){
+  if(!lockBtn(btn,'⏳ Claim Ho Raha...')) return;
+  try{
+  let uid=localStorage.getItem('s999_uid'); if(!uid){alert('Pehle Login karo');unlockBtn(btn);return;}
+  let my=getMyVip(); if(my.lv===0){alert('Pehle VIP Unlock karo');unlockBtn(btn);return;}
+  let key='s999_vip_'+type+'_'+my.lv;
+  let last=parseInt(localStorage.getItem(key)||0);
+  let wait=type==='daily'?24*60*60*1000:type==='weekly'?7*24*60*60*1000:30*24*60*60*1000;
+  if(Date.now()-last<wait){alert('Abhi Time Baki Hai');unlockBtn(btn);return;}
+  let amt=type==='daily'?my.r.d:type==='weekly'?my.r.w:my.r.m;
+  let {data:u}=await sb.from('users').select('balance').eq('id',uid).maybeSingle();
+  await sb.from('users').update({balance:(u.balance||0)+amt}).eq('id',uid);
+  localStorage.setItem(key,Date.now()); await syncBalance();
+  showClaimCard(amt,'VIP '+my.lv+' '+type+' Reward mil gaya 🎉');
+  }catch(e){alert(e.message);} unlockBtn(btn);
+}
+// *** WAGERING BEAUTIFUL CARD ***
+function showWagerCard(needDep, didBit, baki){
+  let old=document.getElementById('wagerCard'); if(old) old.remove();
+  let pct = needDep>0 ? Math.floor((didBit/needDep)*100) : 0;
+  if(pct>100) pct=100;
+  let d=document.createElement('div'); d.id='wagerCard';
+  d.innerHTML=`<div style="position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px" onclick="this.parentElement.remove()">
+  <div onclick="event.stopPropagation()" style="width:100%;max-width:340px;background:linear-gradient(180deg,#0a0a2e,#05051a);border:1px solid #ffd700;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 0 30px rgba(255,215,0,.4);position:relative;overflow:hidden">
+    <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#00e5ff,#ffd700,#ff3b3b)"></div>
+    <div style="font-size:48px;filter:drop-shadow(0 0 12px #ffd700)">🔒</div>
+    <b style="font-size:20px;color:#fff;display:block;margin-top:6px">Withdraw Locked</b>
+    <div style="font-size:12px;color:#8a9ab8;margin-top:4px">First Complete A Bit Limit</div>
+
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <div style="flex:1;background:#01010f;border:1px solid #333;border-radius:12px;padding:10px"><div style="font-size:11px;color:#8a9ab8">Deposit Limit</div><b style="font-size:17px;color:#ffd700">Rs ${needDep}</b></div>
+      <div style="flex:1;background:#01010f;border:1px solid #333;border-radius:12px;padding:10px"><div style="font-size:11px;color:#8a9ab8">Bit Lagaya</div><b style="font-size:17px;color:#00e5ff">Rs ${didBit}</b></div>
+    </div>
+
+    <div style="margin-top:14px;text-align:left;display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1"><span>Progress</span><b style="color:#ffd700">${pct}% Complete</b></div>
+    <div style="height:12px;background:#1e1e3a;border-radius:20px;overflow:hidden;margin-top:6px;border:1px solid #333"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#00e5ff,#ffd700);border-radius:20px;transition:.5s"></div></div>
+
+    <div style="background:rgba(255,59,59,.12);border:1px dashed #ff3b3b;border-radius:12px;padding:10px;margin-top:14px;font-size:14px;color:#fff">Complete A limit: <b style="color:#ffd700;font-size:17px">Rs ${baki}</b></div>
+
+    <button onclick="document.getElementById('wagerCard').remove(); showPage('homePage');" style="width:100%;background:linear-gradient(180deg,#ffd700,#ff9a00);border:none;color:#000;padding:14px;border-radius:12px;font-weight:900;font-size:15px;margin-top:14px;box-shadow:0 0 18px rgba(255,215,0,.5)">Continue with Game</button>
+    <button onclick="document.getElementById('wagerCard').remove()" style="width:100%;background:transparent;border:1px solid #555;color:#8a9ab8;padding:11px;border-radius:12px;margin-top:8px;font-weight:700">Closed</button>
+  </div></div>`;
+  document.body.appendChild(d);
+}
+</script>
+<div class="phone hide" id="profilePage" style="display:none;background:#01010f;padding-bottom:20px">
+<div style="display:flex;align-items:center;gap:12px;padding:4px 14px 12px"><div onclick="openDPPicker()" style="width:62px;height:62px;background:#FFD700;border-radius:50%;display:grid;place-items:center;flex-shrink:0;position:relative;overflow:hidden;cursor:pointer;border:2px solid #00e5ff">
+<img id="userDP" src="" style="width:100%;height:100%;object-fit:cover;display:none">
+<svg id="defaultDP" viewBox="0 0 100 100" style="width:100%;height:100%;display:block"><circle cx="50" cy="50" r="50" fill="#FFD700"/><circle cx="50" cy="38" r="18" fill="#1E7BFF"/><path d="M15 85 C15 62 32 52 50 52 C68 52 85 62 85 85 C85 92 82 100 82 100 L18 100 C18 100 15 92 15 85 Z" fill="#1E7BFF"/></svg>
+<span style="position:absolute;bottom:2px;right:2px;background:#fff;border-radius:50%;font-size:11px;padding:3px;line-height:1;box-shadow:0 0 6px #000">✏️</span>
+</div>
+<div id="dpPicker" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;padding:16px">
+<div style="background:#05051a;border:1px solid #00e5ff;border-radius:16px;padding:16px;max-width:400px;margin:0 auto;height:85vh;display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Choose DP • Unlimited</b><span onclick="document.getElementById('dpPicker').style.display='none'" style="font-size:26px;cursor:pointer">×</span></div>
+<div style="font-size:12px;color:#8a9ab8;margin:6px 0 12px">Koi ek DP choose karo, wohi lag jayegi • Neeche scroll karo, aur ayengi</div>
+<div id="dpGrid" onscroll="if(this.scrollTop+this.clientHeight>=this.scrollHeight-50){loadMoreDP()}" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:10px;overflow-y:auto;flex:1;padding-bottom:10px;grid-auto-rows:62px;align-content:start"></div>
+<button onclick="loadMoreDP()" style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#00e5ff;padding:12px;border-radius:10px;font-weight:900;margin-top:12px">⬇️ Aur DP Dekho</button>
+<button onclick="document.getElementById('dpPicker').style.display='none'" style="width:100%;background:#00e5ff;border:none;padding:12px;border-radius:10px;font-weight:900;margin-top:8px">Done</button>
+</div>
+</div><div style="flex:1"><div style="font-size:16px;font-weight:700;color:#fff">▼ <span id="profileName">...</span></div><div style="font-size:14px;color:#fff;margin-top:4px">ID: <span id="profileId">...</span></div>
+<script>document.getElementById('profileId').textContent=localStorage.getItem('s999_uid')||'...';</script></div></div>
+<div style="display:flex;align-items:center;gap:8px;padding:6px 14px 14px;border-bottom:1px solid #222"><span style="font-size:20px">🇵🇰</span><b style="font-size:20px;color:#fff" id="profileBalance">0</b><span onclick="refreshBalance()" style="color:#fff;font-size:18px;cursor:pointer">↻</span></div>
+
+<div style="display:flex;gap:8px;margin:8px 12px;background:#05051a;border:1px solid #00e5ff;border-radius:12px;padding:18px 8px;text-align:center;font-size:13px;color:#fff;box-shadow:0 0 15px rgba(0,229,255,.25)">
+<div onclick="openSub('Deposit')" style="flex:1;cursor:pointer"><div style="font-size:30px">🧡<span style="font-size:10px;background:#e74c3c;color:#fff;padding:1px 5px;border-radius:10px;position:relative;top:-14px;left:-6px">+5%</span></div><div style="margin-top:8px">Deposit</div></div>
+<div onclick="openSub('Withdraw')" style="flex:1;cursor:pointer"><div style="font-size:30px">💳</div><div style="margin-top:8px">Withdraw</div></div>
+<div onclick="openSub('Manage withdrawal')" style="flex:1;cursor:pointer"><div style="font-size:30px">💳</div><div style="margin-top:8px">Manage<br>withdrawal</div><div style="font-size:10px;color:#8a9ab8;margin-top:2px">Bank / Easypaisa / JazzCash</div></div>
+</div>
+<div style="margin:10px 12px;background:#05051a;border:1px solid #00e5ff;border-radius:12px;padding:4px 14px;font-size:15px;color:#fff;box-shadow:0 0 15px rgba(0,229,255,.25)">
+<div onclick="openSub('VIP')" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #1e3a8a;cursor:pointer"><span>👑 VIP <span id="menuVipLv" style="font-size:11px;background:#ffd700;color:#000;padding:2px 8px;border-radius:20px;font-weight:900;margin-left:6px">VIP 0</span></span><span style="color:#8a9ab8">›</span></div>
+<div onclick="openMyRecords()" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;cursor:pointer;gap:10px"><span style="white-space:nowrap;flex-shrink:0">📄 My Records</span><span style="color:#2ecc71;font-size:11px;text-align:right;line-height:1.4">Details, records, reports, recover balance ›</span></div>
+</div>
+<div style="margin:10px 12px;background:#05051a;border:1px solid #00e5ff;border-radius:12px;padding:4px 14px;font-size:15px;color:#fff;box-shadow:0 0 15px rgba(0,229,255,.25)">
+<div onclick="openProfileInfo()" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #1e3a8a;cursor:pointer"><span>Profile</span><span style="color:#00e5ff">›</span></div>
+<div onclick="openSecurityCenter()" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #1e3a8a;cursor:pointer"><span>Security Center</span><span style="color:#00e5ff">›</span></div>
+<div onclick="openSub('Find us')" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #1e3a8a;cursor:pointer"><span>Find us</span><span style="color:#8a9ab8;font-size:13px">Prevent it from opening ›</span></div>
+<div onclick="openSub('Language')" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #1e3a8a;cursor:pointer"><span>Language</span><span style="color:#8a9ab8;font-size:13px">English ›</span></div>
+<div onclick="openSupport()" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #1e3a8a;cursor:pointer"><span>FAQ</span><span style="color:#00e5ff">›</span></div>
+<div onclick="openChat()" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #1e3a8a;cursor:pointer"><span>Reward Feedback</span><span style="color:#00e5ff">›</span></div>
+<div onclick="openSub('Login device')" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #1e3a8a;cursor:pointer"><span>Login device</span><span style="color:#00e5ff">›</span></div>
+<div onclick="document.body.classList.toggle('night');alert(document.body.classList.contains('night')?'Night Mode ON':'Night Mode OFF')" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #1e3a8a;cursor:pointer"><span>Night mode</span><span style="color:#00e5ff">›</span></div>
+<div onclick="logout()" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;cursor:pointer"><span>Quit</span><span style="color:#00e5ff">›</span></div>
+</div>
+</div>
+<div class="phone hide" id="subPage" style="display:none;background:#01010f;min-height:100vh;padding:14px">
+<div style="display:flex;align-items:center;gap:12px"><span onclick="backProfile()" style="font-size:28px;cursor:pointer">‹</span><b id="subTitle" style="font-size:18px">Page</b></div>
+<div id="subBody" style="margin-top:20px;background:#05051a;border:1px solid #00e5ff;border-radius:12px;padding:20px;text-align:center;color:#cbd5e1;font-size:14px;box-shadow:0 0 15px rgba(0,229,255,.25)"></div>
+</div>
+<div class="phone hide" id="invitePage" style="display:none;background:#01010f;min-height:100vh;padding:14px">
+<div style="display:flex;align-items:center;gap:12px"><span onclick="backProfile2()" style="font-size:28px;cursor:pointer">‹</span><b style="font-size:18px">Invite</b><span style="margin-left:auto;background:#2ecc71;color:#fff;font-size:11px;font-weight:900;padding:4px 8px;border-radius:10px">🎁 15-999</span></div>
+<div style="margin:14px 0;background:#05051a;border:1px solid #00e5ff;border-radius:12px;padding:18px 14px;text-align:center;box-shadow:0 0 18px rgba(0,229,255,.35)"><div style="font-size:22px;font-weight:900;color:#00e5ff;text-shadow:0 0 12px #00e5ff">S999.cc</div><div style="font-size:16px;font-weight:900;margin-top:4px">INVITE A FRIEND</div><div style="font-size:12px;color:#8a9ab8">Recommendation bonus</div><div style="font-size:26px;font-weight:900;color:#ffd700;text-shadow:0 0 12px #ffd700;margin-top:4px">Rs 600</div></div>
+<div style="background:#05051a;border:1px solid #00e5ff;border-radius:12px;padding:16px;box-shadow:0 0 15px rgba(0,229,255,.25);text-align:center">
+<div style="font-size:14px;color:#8a9ab8">My Invite Link</div>
+<div id="inviteLink" style="font-size:14px;color:#fff;word-break:break-all;background:#01010f;border:1px solid #00e5ff;border-radius:10px;padding:12px;margin-top:10px">https://S999.cc/?code=S999-XXXX</div>
+<button onclick="copyInvite(document.getElementById('inviteLink').textContent)" style="width:100%;background:#05051a;border:1px solid #00e5ff;color:#00e5ff;padding:13px;border-radius:10px;font-weight:900;margin-top:12px;cursor:pointer">Copy Link</button>
+<button onclick="copyInvite(document.getElementById('inviteLink').textContent)" style="width:100%;background:linear-gradient(180deg,#00e5ff,#0077ff);border:none;color:#fff;padding:14px;border-radius:10px;font-size:15px;font-weight:900;margin-top:10px;cursor:pointer;box-shadow:0 0 18px rgba(0,229,255,.6)">📤 Share Invite Link</button>
+<div style="font-size:12px;color:#8a9ab8;margin-top:10px;line-height:1.5">Link share karo, dost Register karega to tumhe bonus milega.</div>
+</div>
+</div>
+<div class="phone hide" id="promoPage" style="display:none;background:#01010f;min-height:100vh;padding:14px">
+<div style="display:flex;align-items:center;gap:12px"><span onclick="backHome2()" style="font-size:28px;cursor:pointer">‹</span><b style="font-size:18px">Promo</b><span style="margin-left:auto;background:#2ecc71;color:#fff;font-size:11px;font-weight:900;padding:4px 8px;border-radius:10px">🎁 15-999</span></div>
+<div style="margin:14px 0;background:#05051a;border:1px solid #00e5ff;border-radius:12px;padding:18px 14px;text-align:center;box-shadow:0 0 18px rgba(0,229,255,.35)"><div style="font-size:22px;font-weight:900;color:#00e5ff">S999.cc</div><div style="font-size:16px;font-weight:900;margin-top:4px">ALL PROMOTIONS</div><div style="font-size:12px;color:#8a9ab8">Roz naya bonus - Miss mat karo</div></div>
+<div id="luckyBox" style="background:#05051a;border:1px solid #ffd700;border-radius:12px;padding:14px;margin-bottom:10px">
+  <div style="display:flex;justify-content:space-between"><b>🎁 Lucky Code</b><b style="color:#ffd700">BONUS</b></div>
+  <div style="font-size:13px;color:#8a9ab8;margin-top:6px">Apna Lucky Code yaha per liko Or Claim karo Jaldi se</div>
+  <input id="luckyCodeInp" placeholder="Lucky Code Likho - S999-XXXX" style="width:100%;background:#01010f;border:1px solid #ffd700;color:#fff;padding:13px;border-radius:10px;margin-top:10px;font-size:15px;text-align:center;text-transform:uppercase">
+  <button onclick="claimLuckyCode(this)" style="width:100%;background:#ffd700;border:none;padding:12px;border-radius:10px;font-weight:900;margin-top:10px">Claim Karo 🎁</button>
+</div>
+<div id="depositBonusBox"></div>
+</div>
+<div class="phone hide" id="supportPage" style="display:none;background:#01010f;min-height:100vh;padding:14px">
+<div style="display:flex;align-items:center;gap:12px"><span onclick="backHome2()" style="font-size:28px;cursor:pointer">‹</span><b style="font-size:18px">Support</b></div>
+<div style="margin:14px 0;background:#05051a;border:1px solid #00e5ff;border-radius:12px;padding:18px 14px;text-align:center;box-shadow:0 0 18px rgba(0,229,255,.35)"><div style="font-size:34px">🎧</div><div style="font-size:17px;font-weight:900;margin-top:6px">24/7 Customer Service</div><div style="font-size:13px;color:#8a9ab8;margin-top:4px">Koi bhi masla ho - Hum hazir hain</div><div style="display:inline-block;background:#2ecc71;color:#fff;font-size:12px;font-weight:900;padding:4px 10px;border-radius:20px;margin-top:8px">● Online</div></div>
+<div style="background:#05051a;border:1px solid #00e5ff;border-radius:12px;padding:4px 14px;box-shadow:0 0 15px rgba(0,229,255,.25)">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #1e3a8a"><span>💬 Live Chat</span><button onclick="openChat()" style="background:linear-gradient(180deg,#00e5ff,#0077ff);border:none;color:#fff;padding:8px 14px;border-radius:20px;font-weight:800;cursor:pointer">Chat Now</button></div>
+<div onclick="window.open('https://whatsapp.com/channel/0029Vb9jxPLC1FuKH3WEZS0J','_blank')" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #1e3a8a;cursor:pointer"><span style="display:flex;align-items:center;gap:8px"><span style="width:28px;height:28px;background:#25D366;border-radius:50%;display:grid;place-items:center;flex-shrink:0"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.3-.7.8-.9 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.4-3c-.3-.4 0-.5.1-.7l.4-.5c.1-.2.1-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg></span> WhatsApp Channel</span><span style="color:#00e5ff;font-weight:800">Join ›</span></div>
+<div onclick="window.open('https://t.me/s999sm','_blank')" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #1e3a8a;cursor:pointer"><span style="display:flex;align-items:center;gap:8px"><span style="width:28px;height:28px;background:#229ED9;border-radius:50%;display:grid;place-items:center;flex-shrink:0"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path fill="#fff" d="M21.9 3.6L2.6 11c-.6.24-.6 1.1.1 1.3l4.7 1.6 1.8 5.6c.2.6 1 .7 1.4.2l2.2-2.8 4.3 3.1c.5.4 1.2.1 1.4-.5l2.4-14.9c.1-.6-.4-1.1-.9-1zM9.4 14.3l9.3-8.1c.2-.2.5.1.3.3l-7.9 7.5-.3 2.6-1.4-2.3z"/></svg></span> Telegram Channel</span><span style="color:#00e5ff;font-weight:800">Join ›</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0"><span>📧 Email</span><span style="color:#8a9ab8;font-size:13px">support@s999.cc</span></div>
+</div>
+<div style="background:#05051a;border:1px solid #00e5ff;border-radius:12px;padding:14px;margin-top:12px;font-size:13px;line-height:1.7;color:#cbd5e1"><b style="color:#fff;font-size:15px">FAQs</b><br><b style="color:#fff">Q: Withdraw kitni der me aata hai?</b><br>A: 5-30 minute me.<br><br><b style="color:#fff">Q: Bonus kaise milega?</b><br>A: Register pe 0, Invite pe Rs 600.<br><br><b style="color:#fff">Q: Deposit kaise karen?</b><br>A: Profile > Deposit se Easypaisa / JazzCash.</div>
+</div>
+<div class="phone hide" id="chatPage" style="display:none;background:#01010f;min-height:100vh;padding:14px">
+<div style="display:flex;align-items:center;gap:12px"><span onclick="openSupport()" style="font-size:28px;cursor:pointer">‹</span><b style="font-size:18px">Live Chat</b><span style="margin-left:auto;background:#2ecc71;color:#fff;font-size:11px;font-weight:900;padding:4px 8px;border-radius:10px">● Online</span></div>
+<div style="background:#05051a;border:1px solid #00e5ff;border-radius:12px;padding:14px;margin-top:14px">
+<b style="font-size:15px">Apni Shikayat Likho</b>
+<textarea id="chatMsg" placeholder="Apni shikayat yahan likho..." style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#fff;padding:12px;border-radius:10px;margin-top:10px;min-height:90px;font-size:14px;outline:none;resize:none"></textarea>
+<label style="display:block;background:#01010f;border:1px dashed #00e5ff;color:#00e5ff;padding:12px;border-radius:10px;margin-top:10px;text-align:center;font-size:13px;font-weight:800;cursor:pointer">📷 Picture Add Karo<input id="chatImg" type="file" accept="image/*" style="display:none" onchange="previewChatImg(this)"></label>
+<img id="chatImgPrev" style="display:none;width:100%;border-radius:10px;margin-top:10px;max-height:220px;object-fit:cover">
+<button onclick="sendComplaint(this)" style="width:100%;background:linear-gradient(180deg,#00e5ff,#0077ff);border:none;color:#fff;padding:14px;border-radius:10px;font-weight:900;margin-top:12px">Send ➤</button>
+</div>
+<div style="display:flex;gap:8px;margin-top:14px">
+<button onclick="showComplaintTab('pending')" id="tabCompPend" style="flex:1;background:#fff;color:#000;padding:12px;border-radius:10px;font-weight:800;border:none">Pending</button>
+<button onclick="showComplaintTab('solved')" id="tabCompSol" style="flex:1;background:#05051a;color:#fff;padding:12px;border-radius:10px;font-weight:800;border:1px solid #333">Solved</button>
+</div>
+<div id="complaintList" style="margin-top:12px"></div>
+</div>
+<!-- GAME IN-APP PAGE - BAHAR NAHI JAYEGA -->
+<div class="phone hide" id="gameFramePage" style="display:none;background:#01010f;min-height:100vh;position:fixed;inset:0;z-index:9999;flex-direction:column">
+<iframe id="gameFrame" style="flex:1;width:100%;height:100vh;border:none;background:#000" allow="fullscreen; autoplay; clipboard-write; gamepad; xr-spatial-tracking"></iframe>
+</div>
+</body>
+</html>
