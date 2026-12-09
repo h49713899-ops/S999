@@ -21,24 +21,31 @@ async function checkAutoLogin(){
     if(r){r.style.display='block';r.classList.remove('hide');}
     return;
   }
-  S999_USER_ID = uid;
+  try{
+    let {data} = await sb.from('users').select('*').eq('id', uid).maybeSingle();
+    if(!data){
+      // Admin ne User Delete kar diya - Auto Logout
+      localStorage.removeItem('s999_uid');
+      document.getElementById('splash').style.display = 'none';
+      document.getElementById('splash2').style.display = 'none';
+      let r=document.querySelector('.phone');
+      if(r){r.style.display='block';r.classList.remove('hide');}
+      return;
+    }
+    S999_USER_ID = data.id;
+    localStorage.setItem('s999_uid', data.id);
+    setCountryFromUser(data);
+    localStorage.setItem('s999_name', data.name);
+    localStorage.setItem('s999_bal', data.balance);
+    localStorage.setItem('s999_mobile', data.number);
+    localStorage.setItem('s999_email', (data.gmail||'').toLowerCase());
+  }catch(e){}
   document.getElementById('splash').style.display = 'none';
   document.getElementById('splash2').style.display = 'none';
   showPage('homePage');
   syncBalance();
   setTimeout(syncBalance,1500);
   setTimeout(syncBalance,3000);
-  try{
-  let {data} = await sb.from('users').select('*').eq('id', uid).maybeSingle();
-  if(data){
-    S999_USER_ID = data.id;
-    localStorage.setItem('s999_name', data.name);
-    localStorage.setItem('s999_bal', data.balance);
-    localStorage.setItem('s999_mobile', data.number);
-    localStorage.setItem('s999_email', data.gmail);
-    syncBalance();
-  }
-  }catch(e){}
 }
 </script>
 <style>
@@ -382,9 +389,18 @@ game14:'https://h49713899-ops.github.io/FlyX/',
 function hideAll(){['homePage','profilePage','subPage','invitePage','promoPage','supportPage','chatPage','forgotPassPage','newPassPage','gameFramePage'].forEach(id=>{let e=document.getElementById(id);if(e){e.style.display='none';e.classList.add('hide');}});document.querySelectorAll('.phone').forEach(r=>{r.style.display='none';r.classList.add('hide');});}
 let backStack=[];
 function getCountry(){
-let f = localStorage.getItem('s999_country') || document.getElementById('flagReg')?.value || document.getElementById('flagLog')?.value || '+92';
-if(f==='+62') return 'ID';
+let f = localStorage.getItem('s999_country') || '+92';
+if(f==='ID' || f==='+62') return 'ID';
+if(f==='PK' || f==='+92') return 'PK';
 return 'PK';
+}
+function setCountryFromUser(u){
+  if(!u) return;
+  let c = u.country || (String(u.id||'').startsWith('62') ? 'ID' : 'PK');
+  localStorage.setItem('s999_country', c);
+  let fl = document.getElementById('flagReg'); if(fl) fl.value = c==='ID' ? '+62' : '+92';
+  let fl2 = document.getElementById('flagLog'); if(fl2) fl2.value = c==='ID' ? '+62' : '+92';
+  return c;
 }
 function applyCountry(){
 let isID = getCountry()==='ID';
@@ -431,25 +447,34 @@ if(!lockBtn(btn,'⏳ Register Ho Raha...')) return;
 try{
 let name=document.getElementById('regName')?.value.trim()||'';
 let mobile=document.getElementById('regMobile')?.value.trim()||'';
-let email=document.getElementById('regEmail')?.value.trim()||'';
+let email=document.getElementById('regEmail')?.value.trim().toLowerCase()||'';
 let p1=document.getElementById('p1')?.value||'';
 let p2=document.getElementById('p2')?.value||'';
+let p1L=p1.toLowerCase();
+let p2L=p2.toLowerCase();
 if(!name){alert('Apna Name Likho');unlockBtn(btn);return;}
 if(!mobile||mobile.length<10){alert('Mobile Number Sahi Likho');unlockBtn(btn);return;}
 if(!email||!email.includes('@')){alert('Gmail Sahi Likho');unlockBtn(btn);return;}
 if(!p1||p1.length<4){alert('Password Min 4 Likho');unlockBtn(btn);return;}
-if(p1!==p2){alert('Dono Password Same Nahi Hain');unlockBtn(btn);return;}
-let {data:oldUser}=await sb.from('users').select('id').eq('number',mobile).maybeSingle();
-if(oldUser){alert('Ye Number pehle se Register hai, Login karo');sw('log');unlockBtn(btn);return;}
+if(p1L!==p2L){alert('Dono Password Same Nahi Hain');unlockBtn(btn);return;}
+let mobClean=mobile.replace(/[^0-9]/g,'');
 let cc=document.getElementById('flagReg')?.value||'+92';
+// Auto-Detect Number se - Sila wala masla dobara nahi hoga
+if(mobClean.startsWith('03')||mobClean.startsWith('923')){ cc='+92'; }
+else if(mobClean.startsWith('628')||mobClean.startsWith('62')||mobClean.startsWith('8')){ cc='+62'; }
 let prefix=cc==='+62'?'62':'92';
+let countryX=cc==='+62'?'ID':'PK';
+let {data:oldUser}=await sb.from('users').select('id').eq('number',mobile).eq('country',countryX).maybeSingle();
+if(oldUser){alert('Ye Number pehle se Register hai, Login karo');sw('log');unlockBtn(btn);return;}
+let {data:oldMail}=await sb.from('users').select('id').eq('gmail_lower',email).eq('country',countryX).maybeSingle();
+if(oldMail){alert('Ye Gmail pehle se Register hai, Login karo');sw('log');unlockBtn(btn);return;}
 let uid=prefix+Math.floor(100000000+Math.random()*899999999);
 let pin=document.getElementById('regPin')?.value.trim()||'';
 if(!pin||pin.length!==4){alert('4 Ank Withdraw PIN Likho');unlockBtn(btn);return;}
-let {error}=await sb.from('users').insert({id:uid,name:name,number:mobile,gmail:email,password:p1,pin:pin,balance:0,total_deposit:0,total_bit:0,vip:0});
+let {error}=await sb.from('users').insert({id:uid,name:name,number:mobile,gmail:email,gmail_lower:email,password:p1L,password_lower:p1L,pin:pin,balance:0,total_deposit:0,total_bit:0,vip:0,country:countryX});
 if(error){alert('Register nahi hua: '+error.message);unlockBtn(btn);return;}
 localStorage.setItem('s999_uid',uid);
-localStorage.setItem('s999_country',document.getElementById('flagReg')?.value||'+92');
+localStorage.setItem('s999_country',countryX);
 localStorage.setItem('s999_name',name);
 localStorage.setItem('s999_mobile',mobile);
 localStorage.setItem('s999_email',email);
@@ -464,16 +489,31 @@ async function doLogin(btn){
 if(!lockBtn(btn,'⏳ Login Ho Raha...')) return;
 try{
 let u=document.getElementById('logUser').value.trim();
-let p=document.getElementById('lp').value.trim();
+let p=document.getElementById('lp').value.trim().toLowerCase();
 if(!u||!p){alert('Number / Email + Password likho');unlockBtn(btn);return;}
-let q=u.includes('@')?sb.from('users').select('*').eq('gmail',u).single():sb.from('users').select('*').eq('number',u).single();
-let {data}=await q;
-if(!data||data.password!==p){alert('Number / Password Ghalat Hai');unlockBtn(btn);return;}
+let cc=document.getElementById('flagLog')?.value||document.getElementById('flagReg')?.value||'+92';
+let countryX=cc==='+62'?'ID':'PK';
+let data=null;
+if(u.includes('@')){
+  let uL=u.toLowerCase();
+  let r1=await sb.from('users').select('*').eq('gmail_lower',uL).eq('country',countryX).maybeSingle();
+  data=r1.data;
+  if(!data){
+    let r2=await sb.from('users').select('*').ilike('gmail',uL).eq('country',countryX).maybeSingle();
+    data=r2.data;
+  }
+}else{
+  let r=await sb.from('users').select('*').eq('number',u).eq('country',countryX).maybeSingle();
+  data=r.data;
+}
+if(!data){alert(countryX==='ID'?'Ye Account Indonesia me nahi mila - Pakistan wala Flag lagao ya dobara Register karo':'Ye Account Pakistan me nahi mila - Indonesia wala Flag lagao ya dobara Register karo');unlockBtn(btn);return;}
+let savedPass=String(data.password_lower||data.password||'').toLowerCase();
+if(savedPass!==p){alert('Number / Password Ghalat Hai');unlockBtn(btn);return;}
 localStorage.setItem('s999_uid',data.id);
-localStorage.setItem('s999_country',document.getElementById('flagLog')?.value||document.getElementById('flagReg')?.value||'+92');
+setCountryFromUser(data);
 localStorage.setItem('s999_name',data.name);
 localStorage.setItem('s999_mobile',data.number);
-localStorage.setItem('s999_email',data.gmail);
+localStorage.setItem('s999_email',(data.gmail||'').toLowerCase());
 localStorage.setItem('s999_bal',data.balance);
 S999_USER_ID=data.id;
 await syncBalance();
@@ -719,21 +759,16 @@ function setDep(v){document.getElementById('depAmt').value=v;}
 let DEPOSIT_PAGE_URL = "https://h49713899-ops.github.io/Payment/";
 
 function lockBtn(btn, txt){
-  if(btn.dataset.locked === '1') return false;
-  btn.dataset.locked = '1';
-  btn.dataset.oldText = btn.innerHTML;
-  btn.disabled = true;
-  btn.style.opacity = '0.6';
-  btn.innerHTML = txt;
+  if(!btn) return true;
+  if(btn.dataset.busy==='1') return false;
+  btn.dataset.busy='1'; btn.disabled=true;
+  btn._oldTxt=btn.innerHTML; btn.innerHTML=txt||'⏳ Wait...'; btn.style.opacity='0.6';
   return true;
 }
 function unlockBtn(btn){
-  setTimeout(()=>{
-    btn.dataset.locked = '0';
-    btn.disabled = false;
-    btn.style.opacity = '1';
-    if(btn.dataset.oldText) btn.innerHTML = btn.dataset.oldText;
-  }, 3000);
+  if(!btn) return;
+  btn.dataset.busy='0'; btn.disabled=false;
+  btn.innerHTML=btn._oldTxt||btn.innerHTML; btn.style.opacity='1';
 }
 
 // Chrome me kholne wala function - S999 ko nahi hilayega
@@ -996,12 +1031,12 @@ function openForgotPassLogin(){backStack=[];showPage('forgotPassPage');}
 async function verifyForgotPass2(btn){
 btn.disabled=true;
 btn.innerHTML='⏳ Verify Ho Raha...';
-let em=document.getElementById('fpGmail').value.trim();
+let em=document.getElementById('fpGmail').value.trim().toLowerCase();
 let pin=document.getElementById('fpPin').value.trim();
 if(!em||!em.includes('@')){alert('Sahi Gmail Likho');btn.disabled=false;btn.innerHTML='Verify Karo';return;}
 if(!pin||pin.length!==4){alert('4 Ank PIN Likho');btn.disabled=false;btn.innerHTML='Verify Karo';return;}
 try{
-let res=await sb.from('users').select('id,gmail,pin').eq('gmail',em).maybeSingle();
+let res=await sb.from('users').select('id,gmail,pin').eq('gmail_lower',em).maybeSingle();
 if(res.error){alert('Server Error: '+res.error.message);btn.disabled=false;btn.innerHTML='Verify Karo';return;}
 let data=res.data;
 if(!data){
@@ -1018,12 +1053,12 @@ showPage('newPassPage');
 async function saveNewPasswordLogin(btn){
 if(!lockBtn(btn,'⏳ Change Ho Raha...')) return;
 try{
-let p1=document.getElementById('fpNew1').value;
-let p2=document.getElementById('fpNew2').value;
+let p1=document.getElementById('fpNew1').value.toLowerCase();
+let p2=document.getElementById('fpNew2').value.toLowerCase();
 if(!p1||p1.length<4){alert('Password Min 4 Likho');unlockBtn(btn);return;}
 if(p1!==p2){alert('Dono Password Same Nahi Hain');unlockBtn(btn);return;}
 if(!FP_USER_ID){alert('Dobara Verify Karo');unlockBtn(btn);return;}
-let {error}=await sb.from('users').update({password:p1}).eq('id',FP_USER_ID);
+let {error}=await sb.from('users').update({password:p1,password_lower:p1}).eq('id',FP_USER_ID);
 if(error){alert(error.message);unlockBtn(btn);return;}
 document.getElementById('fpGmail').value='';
 document.getElementById('fpPin').value='';
@@ -1570,4 +1605,4 @@ function showWagerCard(needDep, didBit, baki){
 </div>
 </div>
 </body>
-																																																																															   </html>
+	</html>
