@@ -389,9 +389,12 @@ game14:'https://h49713899-ops.github.io/FlyX/',
 function hideAll(){['homePage','profilePage','subPage','invitePage','promoPage','supportPage','chatPage','forgotPassPage','newPassPage','gameFramePage'].forEach(id=>{let e=document.getElementById(id);if(e){e.style.display='none';e.classList.add('hide');}});document.querySelectorAll('.phone').forEach(r=>{r.style.display='none';r.classList.add('hide');});}
 let backStack=[];
 function getCountry(){
-let f = localStorage.getItem('s999_country') || '+92';
-if(f==='ID' || f==='+62') return 'ID';
-if(f==='PK' || f==='+92') return 'PK';
+let f = String(localStorage.getItem('s999_country') || '').trim().toUpperCase();
+if(f==='ID' || f==='+62' || f==='62' || f==='INDONESIA') return 'ID';
+if(f==='PK' || f==='+92' || f==='92' || f==='PAKISTAN') return 'PK';
+let uid = String(localStorage.getItem('s999_uid') || '');
+if(uid.startsWith('62')) return 'ID';
+if(uid.startsWith('92')) return 'PK';
 return 'PK';
 }
 function setCountryFromUser(u){
@@ -569,8 +572,10 @@ let link=GAME_LINKS[id];
 if(!link||link===''){alert('Is game ka link abhi nahi dala - Baad me dalenge');return;}
 let uid = localStorage.getItem('s999_uid') || S999_USER_ID;
 if(!uid){alert('Pehle Login Karo');return;}
+let cur = getCountry()==='ID' ? 'IDR' : 'PKR';
+let country = getCountry();
 let join = link.includes('?') ? '&' : '?';
-let finalLink = link + join + 'uid=' + uid;
+let finalLink = link + join + 'uid=' + encodeURIComponent(uid) + '&cur=' + cur + '&country=' + country;
 LAST_GAME_LINK = finalLink;
 
 // APP KE ANDER HI KHOLO - BAHAR NAHI
@@ -621,7 +626,7 @@ document.getElementById('subTitle').textContent=name;
 let bal=localStorage.getItem('s999_bal')||0;
 let html='';
 if(name==='Deposit'){
-let isID = (localStorage.getItem('s999_country')==='+62' || document.getElementById('flagReg')?.value==='+62' || document.getElementById('flagLog')?.value==='+62');
+let isID = getCountry()==='ID';
 let cur = isID ? 'IDR' : 'PKR';
 let methodsHtml = '';
 if(isID){
