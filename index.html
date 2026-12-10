@@ -33,7 +33,7 @@ async function checkAutoLogin(){
       return;
     }
     S999_USER_ID = data.id;
-    localStorage.setItem('s999_uid', data.id);
+    let uid = localStorage.getItem('s999_uid');;
     setCountryFromUser(data);
     localStorage.setItem('s999_name', data.name);
     localStorage.setItem('s999_bal', data.balance);
@@ -629,6 +629,8 @@ methodsHtml = `
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
 <div class="mc payBtn" onclick="selPay(this,'Dana')" style="background:#fff;border:2px solid #00e5ff;border-radius:14px;padding:14px 6px 12px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:44px;display:grid;place-items:center"><img src="https://images.seeklogo.com/logo-png/39/1/dana-e-wallet-app-logo-png_seeklogo-399948.png" style="height:36px;max-width:90px;object-fit:contain"></div><div style="margin-top:8px;font-size:13px">Dana Wallet</div></div>
 <div class="mc payBtn" onclick="selPay(this,'ShopeePay')" style="background:#fff;border:2px solid #eee;border-radius:14px;padding:14px 6px 12px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:44px;display:grid;place-items:center"><img src="https://logowik.com/content/uploads/images/t_shopeepay4268.jpg" style="height:36px;max-width:90px;object-fit:contain"></div><div style="margin-top:8px;font-size:13px">Shopee Pay</div></div>
+<div class="mc payBtn" onclick="selPay(this,'USDT')" style="background:#fff;border:2px solid #eee;border-radius:14px;padding:14px 6px 12px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:44px;display:grid;place-items:center"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" style="height:36px;max-width:90px;object-fit:contain"></div><div style="margin-top:8px;font-size:13px">USDT</div></div>
+<div class="mc payBtn" onclick="selPay(this,'Binance')" style="background:#fff;border:2px solid #eee;border-radius:14px;padding:14px 6px 12px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:44px;display:grid;place-items:center"><img src="https://cryptologos.cc/logos/bnb-bnb-logo.png" style="height:36px;max-width:90px;object-fit:contain"></div><div style="margin-top:8px;font-size:13px">Binance</div></div>
 </div>
 <div id="selPayName" style="display:none">Dana</div>`;
 }else{
@@ -636,6 +638,8 @@ methodsHtml = `
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
 <div class="mc payBtn" onclick="selPay(this,'JazzCash')" style="background:#fff;border:2px solid #00e5ff;border-radius:14px;padding:14px 6px 12px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:44px;display:grid;place-items:center"><img src="https://cdn.shopify.com/s/files/1/0687/2367/1093/files/Jazzcash_new.png?v=1769337087" style="height:36px;max-width:90px;object-fit:contain"></div><div style="margin-top:8px;font-size:13px">JazzCash</div></div>
 <div class="mc payBtn" onclick="selPay(this,'Easypaisa')" style="background:#fff;border:2px solid #eee;border-radius:14px;padding:14px 6px 12px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:44px;display:grid;place-items:center"><img src="https://upload.wikimedia.org/wikipedia/commons/9/9c/Easypaisa_Digital_Bank_logo.png" style="height:36px;max-width:90px;object-fit:contain"></div><div style="margin-top:8px;font-size:13px">Easypaisa</div></div>
+<div class="mc payBtn" onclick="selPay(this,'USDT')" style="background:#fff;border:2px solid #eee;border-radius:14px;padding:14px 6px 12px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:44px;display:grid;place-items:center"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" style="height:36px;max-width:90px;object-fit:contain"></div><div style="margin-top:8px;font-size:13px">USDT</div></div>
+<div class="mc payBtn" onclick="selPay(this,'Binance')" style="background:#fff;border:2px solid #eee;border-radius:14px;padding:14px 6px 12px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:44px;display:grid;place-items:center"><img src="https://cryptologos.cc/logos/bnb-bnb-logo.png" style="height:36px;max-width:90px;object-fit:contain"></div><div style="margin-top:8px;font-size:13px">Binance</div></div>
 </div>
 <div id="selPayName" style="display:none">Easypaisa</div>`;
 }
@@ -646,9 +650,10 @@ html=`<div style="text-align:left">
 <div style="font-size:12px;color:#8a9ab8">Current Balance</div><b style="font-size:24px;color:#ffd700">${cur} ${bal}</b>
 <div style="font-size:13px;margin:18px 0 10px;font-weight:700;color:#fff">1. Payment Method</div>
 ${methodsHtml}
-<div style="font-size:13px;margin:18px 0 10px;font-weight:700;color:#fff">2. Amount <span style="color:#8a9ab8;font-weight:400">(${isID?'7,000 - 10,000,000':'100 - 50000'})</span></div>
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${amtBtns}</div>
-<input id="depAmt" type="number" min="${isID?7000:100}" max="${isID?10000000:50000}" value="${isID?7000:500}" placeholder="${isID?'7,000 - 10,000,000':'100 - 50000'}" style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#fff;padding:14px;border-radius:12px;margin-top:12px;font-size:16px;font-weight:700;text-align:center">
+<div id="depAmtLbl" style="font-size:13px;margin:18px 0 10px;font-weight:700;color:#fff">2. Amount <span style="color:#8a9ab8;font-weight:400">(${isID?'7,000 - 10,000,000':'100 - 50000'})</span></div>
+<div id="depAmtBtns" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${amtBtns}</div>
+<div id="usdtRateBox" style="display:none;font-size:13px;color:#ffd700;margin-top:10px;text-align:center">You will get: <b id="usdtDepRateTxt" style="font-size:15px">--</b></div>
+<input id="depAmt" type="number" min="${isID?7000:100}" max="${isID?10000000:50000}" value="${isID?7000:500}" placeholder="${isID?'7,000 - 10,000,000':'100 - 50000'}" oninput="calcDepUSDT()" style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#fff;padding:14px;border-radius:12px;margin-top:12px;font-size:16px;font-weight:700;text-align:center">
 <button onclick="doDeposit(this)" style="width:100%;background:linear-gradient(180deg,#00e5ff,#0077ff);border:none;color:#fff;padding:15px;border-radius:12px;font-weight:900;margin-top:14px;font-size:15px">Deposit 5%</button>
 <div style="font-size:12px;color:#8a9ab8;margin-top:10px;text-align:center">+5% First Deposit Bonus milega</div></div>`;
 }
@@ -663,6 +668,8 @@ wdHtml = `
 <div class="mc payBtn" onclick="selWdMethod(this,'ShopeePay')" style="background:#fff;border:2px solid #eee;border-radius:14px;padding:12px 4px 10px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:40px;display:grid;place-items:center"><img src="https://logowik.com/content/uploads/images/t_shopeepay4268.jpg" style="height:32px;max-width:80px;object-fit:contain"></div><div style="font-size:12px;margin-top:6px">ShopeePay</div></div>
 <div class="mc payBtn" onclick="selWdMethod(this,'OVO')" style="background:#fff;border:2px solid #eee;border-radius:14px;padding:12px 4px 10px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:40px;display:grid;place-items:center"><img src="https://d3nglpcg1mlj3k.cloudfront.net/BankList/18/OVO.webp" style="height:32px;max-width:80px;object-fit:contain"></div><div style="font-size:12px;margin-top:6px">OVO</div></div>
 <div class="mc payBtn" onclick="selWdMethod(this,'GoPay')" style="background:#fff;border:2px solid #eee;border-radius:14px;padding:12px 4px 10px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:40px;display:grid;place-items:center"><img src="https://images.seeklogo.com/logo-png/33/1/gopay-logo-png_seeklogo-338233.png" style="height:32px;max-width:80px;object-fit:contain"></div><div style="font-size:12px;margin-top:6px">GoPay</div></div>
+<div class="mc payBtn" onclick="selWdMethod(this,'USDT')" style="background:#fff;border:2px solid #eee;border-radius:14px;padding:12px 4px 10px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:40px;display:grid;place-items:center"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" style="height:32px;max-width:80px;object-fit:contain"></div><div style="font-size:12px;margin-top:6px">USDT</div></div>
+<div class="mc payBtn" onclick="selWdMethod(this,'Binance')" style="background:#fff;border:2px solid #eee;border-radius:14px;padding:12px 4px 10px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:40px;display:grid;place-items:center"><img src="https://cryptologos.cc/logos/bnb-bnb-logo.png" style="height:32px;max-width:80px;object-fit:contain"></div><div style="font-size:12px;margin-top:6px">Binance</div></div>
 </div>
 <div style="display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px"><div class="mc payBtn" onclick="selWdMethod(this,'Bank')" style="background:#fff;border:2px solid #eee;border-radius:14px;padding:12px 4px 10px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:40px;display:grid;place-items:center;font-size:30px">🏦</div><div style="font-size:12px;margin-top:6px">Bank</div></div></div>
 <div id="wdMethodName" style="display:none">Dana</div>
@@ -672,6 +679,8 @@ wdHtml = `
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:4px">
 <div class="mc payBtn" onclick="selWdMethod(this,'JazzCash')" style="background:#fff;border:2px solid #00e5ff;border-radius:14px;padding:12px 4px 10px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:40px;display:grid;place-items:center"><img src="https://cdn.shopify.com/s/files/1/0687/2367/1093/files/Jazzcash_new.png?v=1769337087" style="height:32px;max-width:80px;object-fit:contain"></div><div style="font-size:12px;margin-top:6px">JazzCash</div></div>
 <div class="mc payBtn" onclick="selWdMethod(this,'Easypaisa')" style="background:#fff;border:2px solid #eee;border-radius:14px;padding:12px 4px 10px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:40px;display:grid;place-items:center"><img src="https://upload.wikimedia.org/wikipedia/commons/9/9c/Easypaisa_Digital_Bank_logo.png" style="height:32px;max-width:80px;object-fit:contain"></div><div style="font-size:12px;margin-top:6px">Easypaisa</div></div>
+<div class="mc payBtn" onclick="selWdMethod(this,'USDT')" style="background:#fff;border:2px solid #eee;border-radius:14px;padding:12px 4px 10px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:40px;display:grid;place-items:center"><img src="https://cryptologos.cc/logos/tether-usdt-logo.png" style="height:32px;max-width:80px;object-fit:contain"></div><div style="font-size:12px;margin-top:6px">USDT</div></div>
+<div class="mc payBtn" onclick="selWdMethod(this,'Binance')" style="background:#fff;border:2px solid #eee;border-radius:14px;padding:12px 4px 10px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:40px;display:grid;place-items:center"><img src="https://cryptologos.cc/logos/bnb-bnb-logo.png" style="height:32px;max-width:80px;object-fit:contain"></div><div style="font-size:12px;margin-top:6px">Binance</div></div>
 <div class="mc payBtn" onclick="selWdMethod(this,'Bank')" style="background:#fff;border:2px solid #eee;border-radius:14px;padding:12px 4px 10px;text-align:center;cursor:pointer;color:#000;font-weight:800"><div style="height:40px;display:grid;place-items:center;font-size:30px">🏦</div><div style="font-size:12px;margin-top:6px">Bank</div></div>
 </div>
 <div id="wdMethodName" style="display:none">JazzCash</div>
@@ -680,7 +689,8 @@ wdHtml = `
 html=`<div style="text-align:left">
 <div style="font-size:12px;color:#8a9ab8">Withdrawable Balance</div><b style="font-size:24px;color:#ffd700">${cur} ${bal}</b>
 <div style="margin-top:14px">${wdHtml}</div>
-<input id="wdAmt" type="number" placeholder="Amount ${isID?'7,000 - 10,000,000':'100 - 50000'}" style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#fff;padding:14px;border-radius:12px;font-size:16px;font-weight:700;text-align:center;margin-top:14px">
+<input id="wdAmt" type="number" placeholder="Amount ${isID?'7,000 - 10,000,000':'100 - 50000'}" oninput="calcWdUSDT(this.value)" style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#fff;padding:14px;border-radius:12px;font-size:16px;font-weight:700;text-align:center;margin-top:14px">
+<div id="wdUsdtBox" style="display:none;font-size:13px;color:#ffd700;margin-top:10px;text-align:center">You will receive: <b id="wdUsdtTxt" style="font-size:15px">--</b></div>
 <input id="wdAcc" placeholder="Number / Account" style="width:100%;background:#01010f;border:1px solid #00e5ff;color:#fff;padding:14px;border-radius:12px;margin-top:12px">
 ${isID?`<div style="font-size:12px;color:#ffd700;margin-top:10px;text-align:center">⚠️ Har Withdraw pe 1,000 IDR Tax alag se katega</div>`:`<div style="font-size:12px;color:#8a9ab8;margin-top:10px;text-align:center">Min Withdraw 100 - Max 50000</div>`}
 <button onclick="doWithdraw(this)" style="width:100%;background:#2ecc71;border:none;color:#fff;padding:15px;border-radius:12px;font-weight:900;margin-top:14px;font-size:15px">Withdraw Request</button>
@@ -748,14 +758,21 @@ setTimeout(()=>showRecordsTab('all'),50);
 document.getElementById('subBody').innerHTML=html;
 window.scrollTo(0,0);
 }
-function selPay(btn,name){document.querySelectorAll('.payBtn').forEach(b=>{b.style.background='#fff';b.style.color='#000';b.style.border='2px solid #ddd';b.style.boxShadow='none'});btn.style.background='#fff';btn.style.color='#000';btn.style.border='2px solid #00e5ff';btn.style.boxShadow='0 0 12px rgba(0,229,255,.6)';if(document.getElementById('selPayName'))document.getElementById('selPayName').textContent=name||btn.textContent;}
+let USDT_REAL_PKR=277;let USDT_REAL_IDR=16500;
+async function fetchUSDT_Rate(){try{let r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=pkr,idr');let j=await r.json();if(j.tether?.pkr)USDT_REAL_PKR=j.tether.pkr;if(j.tether?.idr)USDT_REAL_IDR=j.tether.idr;}catch(e){}}
+function getUSDT_Rates(){let isID=getCountry()==='ID';let real=isID?USDT_REAL_IDR:USDT_REAL_PKR;return{real:real,depRate:isID?real-500:real-10,wdRate:isID?real+1500:real+23};}
+fetchUSDT_Rate();setInterval(fetchUSDT_Rate,60000);
+function calcDepUSDT(){let m=document.getElementById('selPayName')?document.getElementById('selPayName').textContent:'';let box=document.getElementById('usdtRateBox');let txt=document.getElementById('usdtDepRateTxt');if(!box||!txt)return;if(m==='USDT'||m==='Binance'){box.style.display='block';let v=parseFloat(document.getElementById('depAmt').value)||0;let r=getUSDT_Rates();txt.textContent=Math.floor(v*r.depRate)+' '+(getCountry()==='ID'?'IDR':'PKR');}else{box.style.display='none';}}
+function calcWdUSDT(v){let m=document.getElementById('wdMethodName')?document.getElementById('wdMethodName').textContent:'';let box=document.getElementById('wdUsdtBox');let txt=document.getElementById('wdUsdtTxt');if(!box||!txt)return;if(m==='USDT'||m==='Binance'){box.style.display='block';let amt=parseFloat(v)||0;let r=getUSDT_Rates();txt.textContent=(amt/r.wdRate).toFixed(2)+' USDT';}else{box.style.display='none';}}
+function selPay(btn,name){document.querySelectorAll('.payBtn').forEach(b=>{b.style.background='#fff';b.style.color='#000';b.style.border='2px solid #ddd';b.style.boxShadow='none'});btn.style.background='#fff';btn.style.color='#000';btn.style.border='2px solid #00e5ff';btn.style.boxShadow='0 0 12px rgba(0,229,255,.6)';if(document.getElementById('selPayName'))document.getElementById('selPayName').textContent=name||btn.textContent;let dInp=document.getElementById('depAmt');let uBox=document.getElementById('usdtRateBox');let amtLbl=document.getElementById('depAmtLbl');if(dInp){if(name==='USDT'||name==='Binance'){dInp.placeholder='1 - 10000 USDT';dInp.value='';dInp.min=1;dInp.max=10000;if(uBox)uBox.style.display='block';if(amtLbl)amtLbl.textContent='2. Amount (1 - 10000 USDT)';}else{let isID2=getCountry()==='ID';dInp.placeholder=isID2?'7,000 - 10,000,000':'100 - 50000';dInp.min=isID2?7000:100;dInp.max=isID2?10000000:50000;if(uBox)uBox.style.display='none';if(amtLbl)amtLbl.textContent=isID2?'2. Amount (7,000 - 10,000,000)':'2. Amount (100 - 50000)';}}setDepBtnsUSDT();}
+function setDepBtnsUSDT(){let box=document.getElementById('depAmtBtns');if(!box)return;let m=document.getElementById('selPayName')?document.getElementById('selPayName').textContent:'';let isID=getCountry()==='ID';if(m==='USDT'||m==='Binance'){box.innerHTML=`<button onclick="setDep(1)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">1 USDT</button><button onclick="setDep(5)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">5 USDT</button><button onclick="setDep(10)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">10 USDT</button><button onclick="setDep(100)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">100 USDT</button><button onclick="setDep(1000)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">1000 USDT</button><button onclick="setDep(10000)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">10000 USDT</button>`;}else if(isID){box.innerHTML=`<button onclick="setDep(7000)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">7K</button><button onclick="setDep(50000)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">50K</button><button onclick="setDep(100000)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">100K</button><button onclick="setDep(500000)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">500K</button><button onclick="setDep(1000000)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">1JT</button><button onclick="setDep(10000000)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">10JT</button>`;}else{box.innerHTML=`<button onclick="setDep(100)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">100</button><button onclick="setDep(500)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">500</button><button onclick="setDep(1000)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">1000</button><button onclick="setDep(5000)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">5000</button><button onclick="setDep(10000)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">10000</button><button onclick="setDep(50000)" class="depBtn" style="background:#0a0a22;border:1px solid #1e3a8a;color:#fff;padding:13px;border-radius:12px;font-weight:700">50000</button>`;}}
 function selWdMethod(btn,name){
 document.querySelectorAll('#subBody .payBtn').forEach(b=>{b.style.border='2px solid #ddd';b.style.boxShadow='none'});
 btn.style.border='2px solid #00e5ff';btn.style.boxShadow='0 0 12px rgba(0,229,255,.6)';
 if(document.getElementById('wdMethodName'))document.getElementById('wdMethodName').textContent=name;
 let bb=document.getElementById('bankBox');if(bb)bb.style.display=name==='Bank'?'block':'none';
 }
-function setDep(v){document.getElementById('depAmt').value=v;}
+function setDep(v){document.getElementById('depAmt').value=v;calcDepUSDT();}
 let DEPOSIT_PAGE_URL = "https://h49713899-ops.github.io/Payment/";
 
 function lockBtn(btn, txt){
@@ -804,11 +821,12 @@ try{
   let v = parseInt(amtEl ? amtEl.value : 0) || 0;
   let method = document.getElementById('selPayName') ? document.getElementById('selPayName').textContent : 'Easypaisa';
   let isIDD = getCountry()==='ID';
-  if(isIDD){ if(v < 7000 || v > 10000000){ alert('Amount 7,000 se 10,000,000 (10JT) tak likho'); unlockBtn(btn); return; } } else { if(v < 100 || v > 50000){ alert('Amount 100 se 50000 tak likho'); unlockBtn(btn); return; } }
+  if(method==='USDT'||method==='Binance'){if(v<1||v>10000){alert('Deposit 1 USDT se 10000 USDT tak Hai');unlockBtn(btn);return;}let r=getUSDT_Rates();v=Math.floor(v*r.depRate);}
+  else if(isIDD){ if(v < 7000 || v > 10000000){ alert('Amount 7,000 se 10,000,000 (10JT) tak likho'); unlockBtn(btn); return; } } else { if(v < 100 || v > 50000){ alert('Amount 100 se 50000 tak likho'); unlockBtn(btn); return; } }
 
   let orderNo = 'S999' + Date.now();
   let uid = S999_USER_ID || localStorage.getItem('s999_uid');
-  let url = DEPOSIT_PAGE_URL + "?amount=" + v + "&order=" + orderNo + "&method=" + encodeURIComponent(method) + "&user=" + uid;
+  let url = DEPOSIT_PAGE_URL + "?amount=" + v + "&order=" + orderNo + "&method=" + encodeURIComponent(method) + "&user=" + uid + "&cur=" + (getCountry()==='ID'?'IDR':'PKR');
 
   // 1. Pehle Supabase me order banao - taake Chrome khulte hi order mil jaye
   let { error } = await sb.from('deposits').insert({ user_id: uid, method: method, amount: v, order_no: orderNo, status: 'pending' });
@@ -845,7 +863,9 @@ let v=parseInt(document.getElementById('wdAmt').value)||0;
 let acc=document.getElementById('wdAcc').value||'';
 let isIDW = getCountry()==='ID';
 let taxW = isIDW ? 1000 : 0;
-if(isIDW){ if(v<7000){alert('Min Withdraw 7,000 IDR Hai');unlockBtn(btn);return;} if(v>10000000){alert('Max Withdraw 10,000,000 (10JT) Hai');unlockBtn(btn);return;} } else { if(v<100){alert('Min 100 Hai');unlockBtn(btn);return;} if(v>50000){alert('Max 50000 Hai');unlockBtn(btn);return;} }
+let wdM0 = document.getElementById('wdMethodName') ? document.getElementById('wdMethodName').textContent : '';
+if(wdM0==='USDT'||wdM0==='Binance'){let rMin=getUSDT_Rates();let minPKR=Math.ceil(5.5*rMin.wdRate);if(v<minPKR){alert('Min Withdraw 5.5 USDT Hai');unlockBtn(btn);return;}}
+else if(isIDW){ if(v<7000){alert('Min Withdraw 7,000 IDR Hai');unlockBtn(btn);return;} if(v>10000000){alert('Max Withdraw 10,000,000 (10JT) Hai');unlockBtn(btn);return;} } else { if(v<100){alert('Min 100 Hai');unlockBtn(btn);return;} if(v>50000){alert('Max 50000 Hai');unlockBtn(btn);return;} }
 if(!acc||acc.length<10){alert('Number sahi likho');unlockBtn(btn);return;}
 let uid=localStorage.getItem('s999_uid');
 let {data:u}=await sb.from('users').select('balance,total_deposit,total_bit').eq('id',uid).maybeSingle();
@@ -884,7 +904,8 @@ let tax2 = isID2 ? 1000 : 0;
 let method = isBank ? 'Bank' : methodRaw;
 let bank = isBank ? (document.getElementById('wdBank')?document.getElementById('wdBank').value:'') : '';
 if(isBank && !bank){alert('Bank Select Karo');unlockBtn(btn);return;}
-if(isID2){ if(v<7000){alert('Min 7,000 Hai');unlockBtn(btn);return;} if(v>10000000){alert('Max 10JT Hai');unlockBtn(btn);return;} } else { if(v<100){alert('Min 100 Hai');unlockBtn(btn);return;} if(v>50000){alert('Max 50000 Hai');unlockBtn(btn);return;} }
+if(methodRaw==='USDT'||methodRaw==='Binance'){let rMin2=getUSDT_Rates();let minPKR2=Math.ceil(5.5*rMin2.wdRate);if(v<minPKR2){alert('Min Withdraw 5.5 USDT Hai');unlockBtn(btn);return;}}
+else if(isID2){ if(v<7000){alert('Min 7,000 Hai');unlockBtn(btn);return;} if(v>10000000){alert('Max 10JT Hai');unlockBtn(btn);return;} } else { if(v<100){alert('Min 100 Hai');unlockBtn(btn);return;} if(v>50000){alert('Max 50000 Hai');unlockBtn(btn);return;} }
 if(!acc||acc.length<10){document.getElementById('pinPop').style.display='none';alert('Number sahi likho');unlockBtn(btn);return;}
 let {data:uBal}=await sb.from('users').select('balance').eq('id',uid2).maybeSingle();
 if(v+tax2>(uBal?.balance||0)){document.getElementById('pinPop').style.display='none';alert('Balance Kam Hai - Tax ke sath '+(v+tax2)+' chahiye');unlockBtn(btn);return;}
